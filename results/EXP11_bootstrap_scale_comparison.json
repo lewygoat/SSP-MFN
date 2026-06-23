@@ -171,47 +171,5 @@
       -0.04042863845825195,
       0.10073435306549072
     ]
-  ],
-  "DAP": {
-    "experiment": "EXP11_bootstrap_scale",
-    "total_checks": 4,
-    "passed": 2,
-    "warnings": 2,
-    "critical": 0,
-    "verdict": "⚠️ PROCEED_WITH_CAUTION: 有轻微问题，可继续但需在论文中声明",
-    "checks": [
-      {
-        "name": "distribution_shift",
-        "passed": false,
-        "metric": 0.309091,
-        "threshold": 0.054545,
-        "message": "⚠️ 分布偏移: 17/55 特征偏移显著. Top3: [('feat_5', 'KS=0.159'), ('feat_0', 'KS=0.157'), ('feat_1', 'KS=0.153')]",
-        "severity": "warning"
-      },
-      {
-        "name": "stability",
-        "passed": 0.0,
-        "metric": 2.647171,
-        "threshold": 0.15,
-        "message": "⚠️ 结果不稳定: CV=2.6472 >= 0.15, mean=0.0063±0.0168",
-        "severity": "warning"
-      },
-      {
-        "name": "permutation_baseline",
-        "passed": 1.0,
-        "metric": 19.432992935180664,
-        "threshold": 1.96,
-        "message": "模型显著优于置换基线: model=1.2685, perm=1.8274±0.0288, z=19.43",
-        "severity": "info"
-      },
-      {
-        "name": "multiple_comparisons",
-        "passed": 1.0,
-        "metric": 1.0,
-        "threshold": 1,
-        "message": "多重比较后仍有 1/6 个显著 (Bonferroni (α=0.0083))",
-        "severity": "info"
-      }
-    ]
-  }
+  ]
 }

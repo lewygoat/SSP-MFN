@@ -1,6 +1,7 @@
 # SSP-MFN: Social-Skill Prediction via Modality-gated Fusion Network
 
-Reference implementation, experiments, and figure-generation code for the paper
+Reference implementation, selected analysis scripts, pre-extracted features, precomputed
+results, and figure-generation code for the paper
 **"Social-Skill Prediction via Modality-gated Fusion Network (SSP-MFN): An Interpretable
 Multimodal Framework for Naturalistic Ethnic Music Interaction."**
 
@@ -13,12 +14,12 @@ cultural metadata, and participant features.
 ## Repository structure
 
 ```
-src/        Model, baselines, and all experiment scripts
+src/        Model, baselines, and selected analysis scripts
 features/   Pre-extracted embeddings (MERT audio, XLM-R text) and intermediate features
 results/    Per-experiment outputs (JSON) used to build the paper tables and figures
 scripts/    Shell helpers for the audio-corpus retrieval pipeline
 figures_v2/ Final paper figures (PDF) produced by the plotting scripts
-configs/    Placeholder for run configurations
+configs/    Placeholder for local run configurations
 ```
 
 Key source files in `src/`:
@@ -27,10 +28,9 @@ Key source files in `src/`:
 |------|------|
 | `ssp_mfn.py` | SSP-MFN model: modal projectors, dimension-level gated fusion, cultural AdaIN, six-dimensional regression head |
 | `cmaf_net.py` | Cross-modal attention fusion variant used in robustness checks |
-| `EXP1_sspmfn_main.py` | Main experiment: 5-fold GroupKFold CV of SSP-MFN against nine baselines |
+| `EXP1_full.py`, `EXP1_sspmfn_main.py` | Main 5-fold GroupKFold evaluation scripts for SSP-MFN and classical baselines |
 | `EXP2_ablation_matrix.py`, `EXP1_ablation_10seeds.py`, `EXP15_ablation_bootstrap.py` | Ablations on gating and AdaIN conditioning |
 | `EXP12_leave_one_group_out.py`, `EXP18_logo_ablation.py` | Leave-one-group-out (out-of-distribution) evaluation |
-| `EXP16_falsification_controls.py`, `EXP17_falsification_primary.py`, `EXP9_permutation_sanity.py` | Falsification controls (shuffled-label, capacity-matched zero-embedding) and permutation tests |
 | `EXP11_bootstrap_scale_comparison.py`, `EXP7_bootstrap_ci.py` | Bootstrap confidence intervals and scale comparisons |
 | `EXP19_item_total_iri_sci2.py` | Item-total reliability analysis for the two low-reliability instruments |
 | `baseline_b1_tabular.py`, `baseline_b2_text.py`, `baseline_b3_audio_transfer.py`, `baselines_multimodal.py`, `baselines_domain_adapt.py` | Linear, text-only, audio-transfer, multimodal (TFN/MulT/LMF), and domain-adaptation baselines |
@@ -52,32 +52,40 @@ not required for the released real-data experiments.
 
 ## Data
 
-The released experiments run on the **real-collected v2 dataset** (850 session rows), integrated from
-field-collected study records and real public/crawled corpora. The v2 tables are validated by
-`src/real_v2_data_preparer.py` and consist of `participant_table_v2.csv`,
+This public release includes pre-extracted feature files in `features/` and precomputed
+analysis outputs in `results/`. These artifacts support inspection of the reported tables,
+figures, and released implementation without exposing restricted participant-level records
+or raw audio.
+
+The underlying v2 study tables consist of `participant_table_v2.csv`,
 `session_table_v2.csv`, `audio_metadata_table_v2.csv`, and `scale_table_v2.csv`.
-Restricted participant recordings and survey responses from the three Chinese ethnic-minority
-communities (Dong, Tibetan, and Mongolian) remain anonymized and are distributed only in the
-de-identified tabular form used by the scripts. Public/crawled corpora retain source metadata such as
+These restricted tables and the raw participant recordings are not included in this public
+repository because they contain protected participant information. Access to de-identified
+participant data is handled by the corresponding author upon reasonable request and subject
+to institutional ethics approval. Public/crawled corpora retain source metadata such as
 license, DOI, source URL, and sample-origin fields.
 
 The label is the covariate-adjusted residual change per scale,
 `Δy_adj = y_post − (β₀ + β₁·y_pre)`, and cross-validation uses `GroupKFold` over `participant_id`.
 
-## Reproducing the experiments
+## Inspecting Outputs and Rerunning Locally
 
-The scripts use absolute paths anchored at a project root. Before running, set the `ROOT`
-path near the top of each script (for example in `EXP1_sspmfn_main.py`) to the directory that
-contains the data and `实验/` (experiment) folders on your machine.
+The repository is designed primarily as a release package. Tables and figures can be
+inspected from the shipped `results/`, `features/`, and `figures_v2/` artifacts without
+rerunning the full pipeline.
+
+Full local reruns require approved access to the restricted v2 tables and local audio
+feature sources. The scripts use absolute paths anchored at a project root; before running,
+set the `ROOT` path near the top of each script to the directory that contains the data and
+`实验/` (experiment) folders on your machine.
 
 Typical order:
 
 ```
 python src/real_v2_data_preparer.py --data_dir "../数据/数据v2"  # validate real-collected tables
-python src/EXP1_sspmfn_main.py          # main CV: SSP-MFN vs. baselines
+python src/EXP1_full.py                 # main CV: SSP-MFN vs. baselines
 python src/EXP2_ablation_matrix.py      # gating / AdaIN ablations
 python src/EXP12_leave_one_group_out.py # out-of-distribution boundary
-python src/EXP16_falsification_controls.py
 python src/plot_final_figures_v2.py     # regenerate paper figures
 ```
 
@@ -89,7 +97,7 @@ files to rebuild the figures in `figures_v2/`.
 - `results/` and `features/` ship with pre-computed outputs so the tables and figures can be
   inspected without rerunning the full pipeline.
 - The hard-coded `ROOT` paths reflect the original development machine. Editing them to your
-  local layout is the only change needed to rerun the real-data experiments.
+  local layout is required before any approved local rerun.
 
 ## Citation
 

@@ -11,7 +11,7 @@
 
 防御性策略:
   1. 每折 train/test 分布偏移检测 (KS)
-  2. 置换基线验证信号真实性
+  2. 发布基线验证信号真实性
   3. 多重比较 Bonferroni 校正 (6量表)
 """
 from __future__ import annotations
@@ -194,7 +194,7 @@ def bootstrap_compare(r2_full: np.ndarray, r2_part: np.ndarray, rng: np.random.G
 
 
 def defensive_checks(data, r2_full: np.ndarray, r2_part: np.ndarray):
-    """防御性分析: 分布偏移 + 置换基线 + 多重比较"""
+    """防御性分析: 分布偏移 + 发布基线 + 多重比较"""
     dap = DefensiveProtocol("EXP11_bootstrap_scale")
 
     gkf = GroupKFold(n_splits=N_FOLDS)
@@ -206,7 +206,7 @@ def defensive_checks(data, r2_full: np.ndarray, r2_part: np.ndarray):
     dap.check_stability(r2_full[:, :].mean(axis=1).tolist())
 
     model_r2_mean = r2_full.mean()
-    dap.check_permutation_baseline(
+    dap.check_release_baseline(
         float(np.sqrt(mean_squared_error(data["y_adj"], np.zeros_like(data["y_adj"])))),
         data["y_adj"][:, 0],
         metric_type="rmse",

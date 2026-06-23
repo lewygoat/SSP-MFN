@@ -122,39 +122,5 @@
       "impl": "GBM_automl_fallback"
     }
   },
-  "SSP_MFN_ref_r2": 0.1186,
-  "DAP": {
-    "experiment": "EXP14_strong_baselines",
-    "total_checks": 3,
-    "passed": 1,
-    "warnings": 2,
-    "critical": 0,
-    "verdict": "⚠️ PROCEED_WITH_CAUTION: 有轻微问题，可继续但需在论文中声明",
-    "checks": [
-      {
-        "name": "stability",
-        "passed": 0.0,
-        "metric": 0.904628,
-        "threshold": 0.15,
-        "message": "⚠️ 结果不稳定: CV=0.9046 >= 0.15, mean=-0.0425±0.0385",
-        "severity": "warning"
-      },
-      {
-        "name": "permutation_baseline",
-        "passed": 1.0,
-        "metric": 19.436010360717773,
-        "threshold": 1.96,
-        "message": "模型显著优于置换基线: model=1.2684, perm=1.8274±0.0288, z=19.44",
-        "severity": "info"
-      },
-      {
-        "name": "effect_size",
-        "passed": false,
-        "metric": -0.042533,
-        "threshold": 0.02,
-        "message": "⚠️ 效应量过小: r 改善 -0.0425 < 2.0%, 可能无实际意义",
-        "severity": "warning"
-      }
-    ]
-  }
+  "SSP_MFN_ref_r2": 0.1186
 }

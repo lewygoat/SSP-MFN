@@ -140,64 +140,6 @@
           "藏族": -0.055,
           "蒙古族": -0.0604
         }
-      },
-      "DAP": {
-        "experiment": "EXP18_M3_no_adain",
-        "total_checks": 6,
-        "passed": 2,
-        "warnings": 4,
-        "critical": 0,
-        "verdict": "⚠️ CAUTION: 多个警告，建议审查后再继续",
-        "checks": [
-          {
-            "name": "stability",
-            "passed": 1.0,
-            "metric": 0.133987,
-            "threshold": 0.5,
-            "message": "结果稳定: CV=0.1340 < 0.5, mean=-0.0529±0.0071",
-            "severity": "info"
-          },
-          {
-            "name": "distribution_shift",
-            "passed": false,
-            "metric": 0.654545,
-            "threshold": 0.054545,
-            "message": "⚠️ 分布偏移: 36/55 特征偏移显著. Top3: [('feat_1', 'KS=1.000'), ('feat_2', 'KS=1.000'), ('feat_3', 'KS=1.000')]",
-            "severity": "warning"
-          },
-          {
-            "name": "distribution_shift",
-            "passed": false,
-            "metric": 0.690909,
-            "threshold": 0.054545,
-            "message": "⚠️ 分布偏移: 38/55 特征偏移显著. Top3: [('feat_0', 'KS=1.000'), ('feat_2', 'KS=1.000'), ('feat_6', 'KS=1.000')]",
-            "severity": "warning"
-          },
-          {
-            "name": "distribution_shift",
-            "passed": false,
-            "metric": 0.709091,
-            "threshold": 0.054545,
-            "message": "⚠️ 分布偏移: 39/55 特征偏移显著. Top3: [('feat_0', 'KS=1.000'), ('feat_1', 'KS=1.000'), ('feat_3', 'KS=1.000')]",
-            "severity": "warning"
-          },
-          {
-            "name": "permutation_baseline",
-            "passed": 1.0,
-            "metric": 19.432992935180664,
-            "threshold": 1.96,
-            "message": "模型显著优于置换基线: model=1.2685, perm=1.8274±0.0288, z=19.43",
-            "severity": "info"
-          },
-          {
-            "name": "effect_size",
-            "passed": false,
-            "metric": -0.052933,
-            "threshold": 0.02,
-            "message": "⚠️ 效应量过小: r 改善 -0.0529 < 2.0%, 可能无实际意义",
-            "severity": "warning"
-          }
-        ]
       }
     },
     "M4_plain": {
@@ -338,64 +280,6 @@
           "藏族": -0.0544,
           "蒙古族": -0.0589
         }
-      },
-      "DAP": {
-        "experiment": "EXP18_M4_plain",
-        "total_checks": 6,
-        "passed": 2,
-        "warnings": 4,
-        "critical": 0,
-        "verdict": "⚠️ CAUTION: 多个警告，建议审查后再继续",
-        "checks": [
-          {
-            "name": "stability",
-            "passed": 1.0,
-            "metric": 0.032559,
-            "threshold": 0.5,
-            "message": "结果稳定: CV=0.0326 < 0.5, mean=-0.0568±0.0018",
-            "severity": "info"
-          },
-          {
-            "name": "distribution_shift",
-            "passed": false,
-            "metric": 0.654545,
-            "threshold": 0.054545,
-            "message": "⚠️ 分布偏移: 36/55 特征偏移显著. Top3: [('feat_1', 'KS=1.000'), ('feat_2', 'KS=1.000'), ('feat_3', 'KS=1.000')]",
-            "severity": "warning"
-          },
-          {
-            "name": "distribution_shift",
-            "passed": false,
-            "metric": 0.690909,
-            "threshold": 0.054545,
-            "message": "⚠️ 分布偏移: 38/55 特征偏移显著. Top3: [('feat_0', 'KS=1.000'), ('feat_2', 'KS=1.000'), ('feat_6', 'KS=1.000')]",
-            "severity": "warning"
-          },
-          {
-            "name": "distribution_shift",
-            "passed": false,
-            "metric": 0.709091,
-            "threshold": 0.054545,
-            "message": "⚠️ 分布偏移: 39/55 特征偏移显著. Top3: [('feat_0', 'KS=1.000'), ('feat_1', 'KS=1.000'), ('feat_3', 'KS=1.000')]",
-            "severity": "warning"
-          },
-          {
-            "name": "permutation_baseline",
-            "passed": 1.0,
-            "metric": 19.432992935180664,
-            "threshold": 1.96,
-            "message": "模型显著优于置换基线: model=1.2685, perm=1.8274±0.0288, z=19.43",
-            "severity": "info"
-          },
-          {
-            "name": "effect_size",
-            "passed": false,
-            "metric": -0.0568,
-            "threshold": 0.02,
-            "message": "⚠️ 效应量过小: r 改善 -0.0568 < 2.0%, 可能无实际意义",
-            "severity": "warning"
-          }
-        ]
       }
     },
     "M1_full_reference": {

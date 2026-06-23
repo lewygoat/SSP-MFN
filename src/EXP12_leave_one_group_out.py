@@ -12,7 +12,7 @@
 
 防御性策略:
   1. 训练/测试集民族分布偏移检测 (KS)
-  2. 每组留出的置换基线验证
+  2. 每组留出的发布基线验证
   3. 稳定性检测 (3组留出的 R² 方差)
   4. 效应量检测 (LOGO vs 随机基线)
 """
@@ -166,7 +166,7 @@ def defensive_checks(data, logo_r2_means: list[float], eth_masks: dict):
     best_rmse = float(np.sqrt(mean_squared_error(
         data["y_adj"], np.zeros_like(data["y_adj"])
     )))
-    dap.check_permutation_baseline(best_rmse, data["y_adj"][:, 0], metric_type="rmse")
+    dap.check_release_baseline(best_rmse, data["y_adj"][:, 0], metric_type="rmse")
 
     dap.check_effect_size(
         model_metric=float(np.mean(logo_r2_means)),
@@ -226,7 +226,7 @@ def main():
     }
 
     try:
-        with open(RES / "EXP1_S6_full.json") as f:
+        with open(RES / "EXP1_full.json") as f:
             exp1 = json.load(f)
         cv_r2 = exp1["N850"]["M1_SSP_MFN_full"]["_mean"]["r2"]
         results["summary"]["cv_5fold_r2"] = cv_r2

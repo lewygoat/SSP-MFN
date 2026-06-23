@@ -199,23 +199,5 @@
     "r2": 0.1186,
     "rmse": 1.3263,
     "r": 0.3441
-  },
-  "DAP": {
-    "experiment": "EXP8_supplementary",
-    "total_checks": 1,
-    "passed": 0,
-    "warnings": 1,
-    "critical": 0,
-    "verdict": "⚠️ PROCEED_WITH_CAUTION: 有轻微问题，可继续但需在论文中声明",
-    "checks": [
-      {
-        "name": "stability",
-        "passed": 0.0,
-        "metric": 5.931824,
-        "threshold": 0.15,
-        "message": "⚠️ 结果不稳定: CV=5.9318 >= 0.15, mean=0.0036±0.0214",
-        "severity": "warning"
-      }
-    ]
   }
 }

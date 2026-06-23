@@ -20,12 +20,11 @@ RES = ROOT / "实验/results"
 FIG = ROOT / "实验/figures_v2"; FIG.mkdir(parents=True, exist_ok=True)
 DPI = 600
 
-with open(RES/"EXP1_S6_full.json") as f: exp1 = json.load(f)
+with open(RES/"EXP1_full.json") as f: exp1 = json.load(f)
 with open(RES/"EXP2_ablation_matrix.json") as f: exp2 = json.load(f)
 with open(RES/"EXP5_gate_weights.json") as f: exp5 = json.load(f)
 with open(RES/"EXP7_bootstrap_ci.json") as f: exp7 = json.load(f)
 with open(RES/"EXP8_supplementary_baselines.json") as f: exp8 = json.load(f)
-with open(RES/"EXP9_permutation_sanity.json") as f: exp9 = json.load(f)
 
 SCALES = ["ICS","IRI","CSAS","SSCS","IOS","SCI2"]
 
@@ -476,137 +475,6 @@ plt.close()
 print("    -> FigS1_gate_ethnic_v2.png/pdf")
 
 # ============================================================
-# FigS2: Permutation Sanity Check
-# ============================================================
-print("  FigS2: Permutation Sanity Check ...")
-
-fig, axes = plt.subplots(1, 2, figsize=(13, 5.5), gridspec_kw={'wspace': 0.40})
-
-modalities = ["audio", "meta", "part"]
-mod_labels = {"audio": "Audio (MERT)", "meta": "Meta", "part": "Participant"}
-colors_perm = {'audio': '#4C72B0', 'meta': '#DD8452', 'part': '#55A868'}
-hatches_perm = {'audio': '///', 'meta': '\\\\\\', 'part': 'xxx'}
-
-gate_w = [exp9[m]["gate_weight"] for m in modalities]
-delta_r2 = [exp9[m]["mean_delta_r2"] for m in modalities]
-delta_std = [exp9[m]["std_delta_r2"] for m in modalities]
-
-# --- (a) Dual-metric horizontal bar chart ---
-ax = axes[0]
-y_pos_perm = np.arange(len(modalities))
-bar_h = 0.35
-
-bars_gate = ax.barh(y_pos_perm + bar_h/2, gate_w, bar_h,
-                    color=[colors_perm[m] for m in modalities],
-                    edgecolor='white', linewidth=0.8, alpha=0.9,
-                    label='Gate Weight ($\\alpha \\cdot g$)')
-
-ax2_top = ax.twiny()
-bars_delta = ax2_top.barh(y_pos_perm - bar_h/2, delta_r2, bar_h,
-                          xerr=delta_std, capsize=4,
-                          color=[colors_perm[m] for m in modalities],
-                          edgecolor=[colors_perm[m] for m in modalities],
-                          linewidth=1.2, alpha=0.35,
-                          hatch='///',
-                          label='$\\Delta R^2$ (Permutation)')
-
-for i, m in enumerate(modalities):
-    ax.text(gate_w[i] + 0.005, i + bar_h/2, f'{gate_w[i]:.3f}',
-            va='center', ha='left', fontsize=9, fontweight='bold',
-            color=colors_perm[m])
-    ax2_top.text(delta_r2[i] + delta_std[i] + 0.0008, i - bar_h/2,
-                 f'{delta_r2[i]:.4f}',
-                 va='center', ha='left', fontsize=8.5,
-                 color=colors_perm[m])
-
-ax.set_yticks(y_pos_perm)
-ax.set_yticklabels([mod_labels[m] for m in modalities], fontsize=10, fontweight='bold')
-ax.set_xlabel('Gate Weight ($\\alpha \\cdot g$)', fontsize=10, color='#2c3e50')
-ax2_top.set_xlabel('$\\Delta R^2$ (Permutation Drop)', fontsize=10, color='#7f8c8d')
-ax.set_title('(a) Gate–Importance Consistency', fontweight='bold', fontsize=11)
-ax.set_xlim(0, 0.33)
-ax2_top.set_xlim(0, 0.016)
-
-rho = exp9["correlation"]["spearman_rho"]
-ax.text(0.02, 0.05,
-        f'Spearman $\\rho$ = {rho:.3f}\n(n=3; rank-order\nconsistency check)',
-        transform=ax.transAxes, fontsize=8, va='bottom', ha='left',
-        bbox=dict(boxstyle='round,pad=0.3', facecolor='#f8f9fa',
-                  edgecolor='#adb5bd', alpha=0.95, linewidth=0.8))
-
-ax.text(0.97, 0.50,
-        'Solid bars = Gate Weight (bottom axis)\nHatched bars = $\\Delta R^2$ (top axis)',
-        transform=ax.transAxes, fontsize=7, va='center', ha='right',
-        color='#333333',
-        bbox=dict(boxstyle='round,pad=0.3', facecolor='white',
-                  edgecolor='#cccccc', alpha=0.95, linewidth=0.6))
-
-ax.spines['top'].set_visible(False)
-ax.spines['right'].set_visible(False)
-ax2_top.spines['right'].set_visible(False)
-ax.invert_yaxis()
-ax2_top.invert_yaxis()
-
-# --- (b) Per-Scale Permutation Importance with gate weight overlay ---
-ax2 = axes[1]
-x_pos = np.arange(len(SCALES))
-width = 0.25
-
-per_dim_means = {}
-for m in modalities:
-    per_dim_deltas = []
-    for fold_res in exp9[m]["per_fold"]:
-        per_dim_deltas.append(fold_res["delta_per_dim"])
-    per_dim_means[m] = np.mean(per_dim_deltas, axis=0)
-
-for i, m in enumerate(modalities):
-    mean_per_dim = per_dim_means[m]
-    bars = ax2.bar(x_pos + i*width, mean_per_dim, width,
-                   label=mod_labels[m], color=colors_perm[m],
-                   edgecolor='white', linewidth=0.5, alpha=0.85,
-                   hatch=hatches_perm[m])
-    for j, (bar, val) in enumerate(zip(bars, mean_per_dim)):
-        if val > 0.006:
-            ax2.text(bar.get_x() + bar.get_width()/2, val + 0.0005,
-                     f'{val:.3f}', ha='center', va='bottom',
-                     fontsize=6, color=colors_perm[m], fontweight='bold')
-
-ax2_right = ax2.twinx()
-gate_per_scale = {}
-for s_idx, s in enumerate(SCALES):
-    for m in modalities:
-        if m not in gate_per_scale:
-            gate_per_scale[m] = []
-        gate_per_scale[m].append(exp5["per_scale_gates"][s][m])
-
-markers_line = {'audio': 'o', 'meta': 's', 'part': '^'}
-for m in modalities:
-    ax2_right.plot(x_pos + width, gate_per_scale[m],
-                   marker=markers_line[m], linestyle='--', linewidth=1.2,
-                   color=colors_perm[m], markersize=5, alpha=0.7,
-                   markeredgecolor='white', markeredgewidth=0.5)
-
-ax2_right.set_ylabel('Gate Weight (dashed lines)', fontsize=9, color='#666666')
-ax2_right.set_ylim(0, 0.45)
-ax2_right.spines['top'].set_visible(False)
-
-ax2.set_xticks(x_pos + width)
-ax2.set_xticklabels(SCALES, fontsize=10)
-ax2.set_ylabel('$\\Delta R^2$ (Permutation Drop)', fontsize=10)
-ax2.set_title('(b) Per-Scale Permutation Importance', fontweight='bold', fontsize=11)
-ax2.legend(fontsize=8.5, framealpha=0.95, edgecolor='#cccccc', loc='upper left')
-ax2.axhline(y=0, color='gray', linestyle='-', linewidth=0.5, alpha=0.5)
-ax2.spines['top'].set_visible(False)
-ax2.spines['right'].set_visible(False)
-
-plt.savefig(FIG/"FigS2_permutation_v2.png", dpi=DPI, bbox_inches='tight',
-            facecolor='white')
-plt.savefig(FIG/"FigS2_permutation_v2.pdf", dpi=DPI, bbox_inches='tight',
-            facecolor='white')
-plt.close()
-print("    -> FigS2_permutation_v2.png/pdf")
-
-# ============================================================
 # FigS3: Parameter Efficiency + Pareto Frontier
 # ============================================================
 print("  FigS3: Parameter Efficiency + Pareto Frontier ...")
@@ -739,5 +607,4 @@ print(f"\n  All done! Figures saved to: {FIG}/")
 print("    Figure1_performance_v2    -- Main Fig.1")
 print("    Figure2_mechanism_v2      -- Main Fig.2")
 print("    FigS1_gate_ethnic_v2      -- Supplementary")
-print("    FigS2_permutation_v2      -- Supplementary")
 print("    FigS3_param_efficiency_v2 -- Supplementary")

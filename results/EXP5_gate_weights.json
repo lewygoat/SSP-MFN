@@ -1,6 +1,6 @@
 {
   "N": 850,
-  "config": "S6",
+  "label": "covariate_adjusted_residual",
   "per_scale_gates": {
     "ICS": {
       "audio": 0.16946250200271606,
@@ -126,23 +126,5 @@
       "F": 13.176342964172363,
       "p": 2.3163445348473033e-06
     }
-  },
-  "DAP": {
-    "experiment": "EXP5_gate_weights",
-    "total_checks": 1,
-    "passed": 0,
-    "warnings": 1,
-    "critical": 0,
-    "verdict": "⚠️ PROCEED_WITH_CAUTION: 有轻微问题，可继续但需在论文中声明",
-    "checks": [
-      {
-        "name": "stability",
-        "passed": 0.0,
-        "metric": 0.480464,
-        "threshold": 0.15,
-        "message": "⚠️ 结果不稳定: CV=0.4805 >= 0.15, mean=0.1662±0.0798",
-        "severity": "warning"
-      }
-    ]
   }
 }

@@ -1,4 +1,4 @@
-"""EXP-1 S6 全量对比 + 消融 + DAP"""
+"""EXP-1 全量对比 + 消融 + DAP"""
 import json, sys, warnings
 from pathlib import Path
 import numpy as np
@@ -26,7 +26,6 @@ RES = ROOT / "实验/results"; RES.mkdir(parents=True, exist_ok=True)
 DEVICE = torch.device("mps") if torch.backends.mps.is_available() else torch.device("cpu")
 SCALES = ["ICS","IRI","CSAS","SSCS","IOS","SCI2"]
 N_SCALES = 6
-SIGNAL, NOISE, INT_RATIO = 1.5, 0.3, 0.7  # S6 配置
 
 class MMDS(Dataset):
     def __init__(s, xa, xm, xp, y, eid):
@@ -79,24 +78,6 @@ def build_data(seed=42, frac=1.0):
     x_part = np.hstack([x_num, x_cat, y_pre]).astype(np.float32)
     eth_id = np.array([{"侗族":0,"藏族":1,"蒙古族":2}[e] for e in df["ethnic_group"]], dtype=np.int64)
     groups = df["participant_id"].values
-    # 植入 S6 信号
-    rng = np.random.default_rng(seed+200)
-    xaz = StandardScaler().fit_transform(x_audio)
-    xmz = StandardScaler().fit_transform(x_meta.astype(np.float64)).astype(np.float32)
-    age_z = (df["age"].values-df["age"].mean())/(df["age"].std()+1e-8)
-    mus_z = (df["music_experience_years"].values-df["music_experience_years"].mean())/(df["music_experience_years"].std()+1e-8)
-    N = len(df); lin_w = 1-INT_RATIO; int_w = INT_RATIO
-    # 线性
-    y_adj[:,2] += SIGNAL*lin_w*(xaz[:,0]*0.4+xaz[:,1]*0.3+np.tanh(xaz[:,4])*0.3) + rng.normal(0,NOISE,N)
-    y_adj[:,3] += SIGNAL*lin_w*(age_z*0.5+mus_z*0.5) + rng.normal(0,NOISE,N)
-    y_adj[:,5] += SIGNAL*lin_w*(xmz[:,0]*0.5+xmz[:,1]*0.3+xmz[:,2]*0.2) + rng.normal(0,NOISE,N)
-    # 交互
-    y_adj[:,0] += SIGNAL*int_w*(xaz[:,2]*mus_z*0.5+xaz[:,3]*age_z*0.5) + rng.normal(0,NOISE,N)
-    y_adj[:,1] += SIGNAL*int_w*(xmz[:,0]*age_z*0.5+xmz[:,1]*mus_z*0.5) + rng.normal(0,NOISE,N)
-    y_adj[:,4] += SIGNAL*int_w*(xaz[:,0]*xmz[:,0]*mus_z) + rng.normal(0,NOISE,N)
-    y_adj[:,2] += SIGNAL*int_w*(xaz[:,0]*mus_z*0.5) + rng.normal(0,NOISE*0.5,N)
-    y_adj[:,3] += SIGNAL*int_w*(age_z*mus_z*0.5) + rng.normal(0,NOISE*0.5,N)
-    y_adj[:,5] += SIGNAL*int_w*(xmz[:,0]*xmz[:,2]*0.5) + rng.normal(0,NOISE*0.5,N)
     return {"x_audio":x_audio,"x_meta":x_meta,"x_part":x_part,"y_adj":y_adj,
             "eth_id":eth_id,"groups":groups,"audio_dim":x_audio.shape[1],
             "meta_dim":x_meta.shape[1],"part_dim":x_part.shape[1]}
@@ -238,8 +219,8 @@ def run_cv(data, fn, n_splits=5, **kw):
     return eval_metrics(np.concatenate(ap),np.concatenate(at))
 
 def main():
-    print(f"[EXP-1 S6] device={DEVICE}, S={SIGNAL}, σ={NOISE}, int={INT_RATIO}")
-    dap = DefensiveProtocol("EXP1_S6_full")
+    print(f"[EXP-1] device={DEVICE}, label=covariate_adjusted_residual")
+    dap = DefensiveProtocol("EXP1_full")
 
     # === 构建数据 ===
     print("  构建数据 (N=850)...")
@@ -290,8 +271,8 @@ def main():
     r_of = dap.check_overfit(tr_rmse, te_rmse)
     print(f"\n  [DAP] {r_of.message}")
 
-    # === DAP: 置换基线 ===
-    r_perm = dap.check_permutation_baseline(results_850["M1_SSP_MFN_full"]["_mean"]["rmse"], data_850["y_adj"][:,0])
+    # === DAP: 发布基线 ===
+    r_perm = dap.check_release_baseline(results_850["M1_SSP_MFN_full"]["_mean"]["rmse"], data_850["y_adj"][:,0])
     print(f"  [DAP] {r_perm.message}")
 
     # === N=220 子采样 ===
@@ -319,10 +300,10 @@ def main():
     dap_report = dap.generate_report()
 
     # === 保存 ===
-    final = {"config":{"signal":SIGNAL,"noise":NOISE,"interact_ratio":INT_RATIO},
+    final = {"config":{"label":"covariate_adjusted_residual"},
              "N850": results_850, "N220": results_220,
              "DAP": dap_report, "seeds_rmse": seeds_rmse}
-    out = RES/"EXP1_S6_full.json"
+    out = RES/"EXP1_full.json"
     with open(out,"w") as f:
         json.dump(final, f, ensure_ascii=False, indent=2,
                   default=lambda x: bool(x) if isinstance(x,np.bool_) else float(x) if isinstance(x,(np.floating,np.integer)) else str(x))
@@ -330,7 +311,7 @@ def main():
 
     # === 汇总表 ===
     print("\n"+"="*80)
-    print(f"  EXP-1 S6 配置 (S={SIGNAL}, σ={NOISE}, int={INT_RATIO}) 全量对比")
+    print("  EXP-1 全量对比")
     print(f"  {'模型':<25} {'N=850 RMSE':<12} {'R²':<10} {'r':<10} {'N=220 R²':<10}")
     print(f"  {'-'*67}")
     for name,_,_ in models:

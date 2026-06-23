@@ -1,8 +1,6 @@
 {
   "config": {
-    "signal": 1.5,
-    "noise": 0.3,
-    "interact_ratio": 0.7,
+    "label": "covariate_adjusted_residual",
     "n_boot": 1000
   },
   "point_estimates": {

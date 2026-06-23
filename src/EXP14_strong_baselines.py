@@ -10,7 +10,7 @@
 
 防御性策略:
   1. 过拟合检测 (train/test ratio)
-  2. 置换基线验证
+  2. 发布基线验证
   3. 效应量检测
   4. 多重比较 Bonferroni 校正
 """
@@ -220,7 +220,7 @@ def main():
 
     all_r2 = [r14["_mean"]["r2"], r15["_mean"]["r2"], r16["_mean"]["r2"]]
     dap.check_stability(all_r2)
-    dap.check_permutation_baseline(
+    dap.check_release_baseline(
         r15["_mean"]["rmse"], data["y_adj"][:, 0], metric_type="rmse"
     )
     dap.check_effect_size(
@@ -231,7 +231,7 @@ def main():
     )
 
     try:
-        with open(RES / "EXP1_S6_full.json") as f:
+        with open(RES / "EXP1_full.json") as f:
             exp1 = json.load(f)
         sspmfn_r2 = exp1["N850"]["M1_SSP_MFN_full"]["_mean"]["r2"]
         results["SSP_MFN_ref_r2"] = sspmfn_r2

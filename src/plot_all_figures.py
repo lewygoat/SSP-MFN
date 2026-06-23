@@ -22,7 +22,7 @@ FIG = ROOT / "实验/figures"; FIG.mkdir(parents=True, exist_ok=True)
 DPI = 600
 
 # 加载数据
-with open(RES/"EXP1_S6_full.json") as f: exp1 = json.load(f)
+with open(RES/"EXP1_full.json") as f: exp1 = json.load(f)
 with open(RES/"EXP2_ablation_matrix.json") as f: exp2 = json.load(f)
 with open(RES/"EXP5_gate_weights.json") as f: exp5 = json.load(f)
 with open(RES/"EXP7_bootstrap_ci.json") as f: exp7 = json.load(f)

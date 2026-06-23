@@ -139,7 +139,9 @@ def main():
     print(f"     X shape={X.shape} songs={len(set(song))} artists={len(set(artist))} genders={set(gender.tolist())}")
 
     if X.shape[0] > 2000:
-        idx = np.random.default_rng(42).permutation(X.shape[0])[:2000]
+        idx = np.random.default_rng(42).choice(
+            X.shape[0], size=min(2000, X.shape[0]), replace=False
+        )
         X_s = X[idx]
         song_s = song[idx]
         artist_s = artist[idx]

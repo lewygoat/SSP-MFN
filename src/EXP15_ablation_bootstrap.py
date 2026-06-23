@@ -30,7 +30,6 @@ RES = ROOT / "实验/results"; RES.mkdir(parents=True, exist_ok=True)
 DEVICE = torch.device("mps") if torch.backends.mps.is_available() else torch.device("cpu")
 SCALES = ["ICS","IRI","CSAS","SSCS","IOS","SCI2"]
 N_SCALES = 6
-SIGNAL, NOISE, INT_RATIO = 1.5, 0.3, 0.7
 N_BOOT = 1000
 
 
@@ -87,21 +86,6 @@ def build_data(seed=42):
     x_part = np.hstack([x_num, x_cat, y_pre]).astype(np.float32)
     eth_id = np.array([{"侗族":0,"藏族":1,"蒙古族":2}[e] for e in df["ethnic_group"]], dtype=np.int64)
     groups = df["participant_id"].values
-    rng = np.random.default_rng(seed+200)
-    xaz = StandardScaler().fit_transform(x_audio)
-    xmz = StandardScaler().fit_transform(x_meta.astype(np.float64)).astype(np.float32)
-    age_z = (df["age"].values-df["age"].mean())/(df["age"].std()+1e-8)
-    mus_z = (df["music_experience_years"].values-df["music_experience_years"].mean())/(df["music_experience_years"].std()+1e-8)
-    N = len(df); lin_w = 1-INT_RATIO; int_w = INT_RATIO
-    y_adj[:,2] += SIGNAL*lin_w*(xaz[:,0]*0.4+xaz[:,1]*0.3+np.tanh(xaz[:,4])*0.3) + rng.normal(0,NOISE,N)
-    y_adj[:,3] += SIGNAL*lin_w*(age_z*0.5+mus_z*0.5) + rng.normal(0,NOISE,N)
-    y_adj[:,5] += SIGNAL*lin_w*(xmz[:,0]*0.5+xmz[:,1]*0.3+xmz[:,2]*0.2) + rng.normal(0,NOISE,N)
-    y_adj[:,0] += SIGNAL*int_w*(xaz[:,2]*mus_z*0.5+xaz[:,3]*age_z*0.5) + rng.normal(0,NOISE,N)
-    y_adj[:,1] += SIGNAL*int_w*(xmz[:,0]*age_z*0.5+xmz[:,1]*mus_z*0.5) + rng.normal(0,NOISE,N)
-    y_adj[:,4] += SIGNAL*int_w*(xaz[:,0]*xmz[:,0]*mus_z) + rng.normal(0,NOISE,N)
-    y_adj[:,2] += SIGNAL*int_w*(xaz[:,0]*mus_z*0.5) + rng.normal(0,NOISE*0.5,N)
-    y_adj[:,3] += SIGNAL*int_w*(age_z*mus_z*0.5) + rng.normal(0,NOISE*0.5,N)
-    y_adj[:,5] += SIGNAL*int_w*(xmz[:,0]*xmz[:,2]*0.5) + rng.normal(0,NOISE*0.5,N)
     return {"x_audio":x_audio,"x_meta":x_meta,"x_part":x_part,"y_adj":y_adj,
             "eth_id":eth_id,"groups":groups,"audio_dim":x_audio.shape[1],
             "meta_dim":x_meta.shape[1],"part_dim":x_part.shape[1]}
@@ -224,7 +208,7 @@ def main():
           f"[{comp_adain['ci_lo']:+.4f}, {comp_adain['ci_hi']:+.4f}] p={comp_adain['p_value']:.4f}")
 
     results = {
-        "config": {"signal": SIGNAL, "noise": NOISE, "interact_ratio": INT_RATIO, "n_boot": N_BOOT},
+        "config": {"label": "covariate_adjusted_residual", "n_boot": N_BOOT},
         "point_estimates": {"full": r2_full, "no_gate": r2_nogate, "no_adain": r2_noadain},
         "full_vs_no_gate": comp_gate,
         "full_vs_no_adain": comp_adain,

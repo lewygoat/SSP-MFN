@@ -32,12 +32,11 @@ FIG = ROOT / "实验/figures"; FIG.mkdir(parents=True, exist_ok=True)
 DPI = 600
 
 # 加载数据
-with open(RES/"EXP1_S6_full.json") as f: exp1 = json.load(f)
+with open(RES/"EXP1_full.json") as f: exp1 = json.load(f)
 with open(RES/"EXP2_ablation_matrix.json") as f: exp2 = json.load(f)
 with open(RES/"EXP5_gate_weights.json") as f: exp5 = json.load(f)
 with open(RES/"EXP7_bootstrap_ci.json") as f: exp7 = json.load(f)
 with open(RES/"EXP8_supplementary_baselines.json") as f: exp8 = json.load(f)
-with open(RES/"EXP9_permutation_sanity.json") as f: exp9 = json.load(f)
 
 SCALES = ["ICS","IRI","CSAS","SSCS","IOS","SCI2"]
 
@@ -349,76 +348,6 @@ print("    Figure2_mechanism.png/pdf    — 论文正文 Fig.2")
 print("    FigS1_gate_ethnic_bracket    — 补充材料")
 
 # ============================================================
-# FigS2: Permutation Sanity Check
-# ============================================================
-print("  FigS2: Permutation Sanity Check...")
-
-fig, axes = plt.subplots(1, 2, figsize=(12, 5))
-
-# (a) 模态级别: Gate Weight vs ΔR²
-ax = axes[0]
-modalities = ["audio", "meta", "part"]
-gate_w = [exp9[m]["gate_weight"] for m in modalities]
-delta_r2 = [exp9[m]["mean_delta_r2"] for m in modalities]
-delta_std = [exp9[m]["std_delta_r2"] for m in modalities]
-
-colors_perm = ['#3498db', '#e74c3c', '#27ae60']
-for i, m in enumerate(modalities):
-    ax.errorbar(gate_w[i], delta_r2[i], yerr=delta_std[i],
-                fmt='o', markersize=12, color=colors_perm[i],
-                capsize=5, capthick=2, linewidth=2, label=m.capitalize())
-    ax.annotate(m.capitalize(), (gate_w[i], delta_r2[i]),
-                textcoords="offset points", xytext=(10, 5), fontsize=10)
-
-# 拟合线
-z = np.polyfit(gate_w, delta_r2, 1)
-x_fit = np.linspace(min(gate_w)*0.8, max(gate_w)*1.2, 50)
-ax.plot(x_fit, np.polyval(z, x_fit), '--', color='gray', alpha=0.5, linewidth=1.5)
-
-rho = exp9["correlation"]["spearman_rho"]
-p_val = exp9["correlation"]["spearman_p"]
-ax.text(0.05, 0.95, f'Spearman $\\rho$ = {rho:.3f}\np = {p_val:.3f}',
-        transform=ax.transAxes, fontsize=10, va='top',
-        bbox=dict(boxstyle='round', facecolor='#eaf2f8', edgecolor='#3498db'))
-ax.set_xlabel('Learned Gate Weight ($\\alpha \\times g$)')
-ax.set_ylabel('$\\Delta R^2$ (Original − Permuted)')
-ax.set_title('(a) Gate Weight vs. Permutation Importance', fontweight='bold')
-ax.grid(True, alpha=0.3)
-
-# (b) 逐量表 permutation ΔR²
-ax2 = axes[1]
-x_pos = np.arange(len(SCALES))
-width = 0.25
-
-# 从 per_fold 数据中提取逐量表 ΔR²
-for i, m in enumerate(modalities):
-    per_dim_deltas = []
-    for fold_res in exp9[m]["per_fold"]:
-        per_dim_deltas.append(fold_res["delta_per_dim"])
-    mean_per_dim = np.mean(per_dim_deltas, axis=0)
-    ax2.bar(x_pos + i*width, mean_per_dim, width, label=m.capitalize(),
-            color=colors_perm[i], edgecolor='white', linewidth=0.5, alpha=0.85)
-
-ax2.set_xticks(x_pos + width)
-ax2.set_xticklabels(SCALES, fontsize=10)
-ax2.set_ylabel('$\\Delta R^2$ (Permutation Drop)')
-ax2.set_title('(b) Per-Scale Permutation Importance', fontweight='bold')
-ax2.legend(fontsize=9)
-ax2.axhline(y=0, color='gray', linestyle='--', linewidth=0.5)
-ax2.grid(True, alpha=0.3, axis='y')
-
-# 标注预期最强信号
-ax2.annotate('H3: Audio→CSAS', xy=(2, 0.007), fontsize=7, color='#3498db', ha='center')
-ax2.annotate('H4: Part→SSCS', xy=(3.5, 0.032), fontsize=7, color='#27ae60', ha='center')
-ax2.annotate('H6: Meta→SCI2', xy=(5.3, 0.007), fontsize=7, color='#e74c3c', ha='center')
-
-plt.tight_layout()
-plt.savefig(FIG/"FigS2_permutation_sanity.png", dpi=DPI, bbox_inches='tight')
-plt.savefig(FIG/"FigS2_permutation_sanity.pdf", dpi=DPI, bbox_inches='tight')
-plt.close()
-print("    → FigS2_permutation_sanity.png/pdf")
-
-# ============================================================
 # FigS3: 参数效率对比 (Parameter Efficiency)
 # ============================================================
 print("  FigS3: 参数效率对比...")
@@ -467,5 +396,4 @@ print(f"\n  全部完成! 图表清单:")
 print("    Figure1_performance     — 正文 Fig.1 (17模型对比+Bootstrap+消融)")
 print("    Figure2_mechanism       — 正文 Fig.2 (热力图+门控+趋势)")
 print("    FigS1_gate_ethnic       — 补充 (民族门控对比)")
-print("    FigS2_permutation       — 补充 (Permutation Sanity Check)")
 print("    FigS3_param_efficiency  — 补充 (参数效率对比)")

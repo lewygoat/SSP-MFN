@@ -233,7 +233,7 @@ def main():
     print(f"  {'-'*50}")
     # 加入 SSP-MFN 参考值 (从 EXP-1 结果)
     try:
-        with open(RES/"EXP1_S6_full.json") as f:
+        with open(RES/"EXP1_full.json") as f:
             exp1 = json.load(f)
         sspmfn_r2 = exp1["N850"]["M1_SSP_MFN_full"]["_mean"]["r2"]
         sspmfn_rmse = exp1["N850"]["M1_SSP_MFN_full"]["_mean"]["rmse"]

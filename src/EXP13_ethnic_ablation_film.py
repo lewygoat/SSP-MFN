@@ -14,11 +14,11 @@
 报告:
   - 5折 CV R²/RMSE/r (逐量表 + 均值)
   - AdaIN vs FiLM vs No-ethnic 三路对比
-  - 防御性: 过拟合检测 + 置换基线
+  - 防御性: 过拟合检测 + 发布基线
 
 防御性策略:
   1. 过拟合检测 (train/test loss ratio)
-  2. 置换基线验证
+  2. 发布基线验证
   3. 多重比较校正
 """
 from __future__ import annotations
@@ -227,7 +227,7 @@ def main():
         dap.check_overfit(trl, tel)
 
     dap.check_stability(all_r2)
-    dap.check_permutation_baseline(
+    dap.check_release_baseline(
         results["variants"]["SSP_MFN_full"]["metrics"]["_mean"]["rmse"],
         data["y_adj"][:, 0],
         metric_type="rmse",

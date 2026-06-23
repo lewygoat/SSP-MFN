@@ -11,7 +11,7 @@
 防御性协议 (DAP) 覆盖:
   1. 分布偏移 (KS test, 训练 vs 测试)
   2. 稳定性 (跨留出组 R² CV)
-  3. 置换基线
+  3. 发布基线
   4. 效应量 vs 零基线
 """
 from __future__ import annotations
@@ -168,7 +168,7 @@ def main():
                                          X_all[np.where(te_mask)[0]])
         rmse_zero = float(np.sqrt(mean_squared_error(
             data["y_adj"], np.zeros_like(data["y_adj"]))))
-        dap.check_permutation_baseline(rmse_zero, data["y_adj"][:, 0], metric_type="rmse")
+        dap.check_release_baseline(rmse_zero, data["y_adj"][:, 0], metric_type="rmse")
         dap.check_effect_size(model_metric=float(np.mean(r2_list)),
                               baseline_metric=0.0, metric_type="r2", min_improvement=0.02)
 

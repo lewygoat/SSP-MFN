@@ -61,13 +61,11 @@ def build_dataset(frac: float = 1.0, seed: int = 42):
         keep_pids = rng.choice(pids, size=int(len(pids) * frac), replace=False)
         df = df[df["participant_id"].isin(keep_pids)].reset_index(drop=True)
 
-    # === 标签: 协方差调整残差 + 植入可控因果信号 ===
-    # 真实数据中 post 与 pre 高相关，协方差调整后残差需要由多模态特征解释
-    # 保留可控效应项用于模型敏感性和管线校验
+    # === 标签: 协方差调整残差 ===
+    # 真实数据中 post 与 pre 高相关，主实验使用协方差调整后的真实变化残差。
     y_pre = df[[f"{d}_pre" for d in SCALES]].values.astype(np.float32)
     y_post = df[[f"{d}_post" for d in SCALES]].values.astype(np.float32)
 
-    # 先计算原始协方差调整残差
     y_adj = np.zeros_like(y_post)
     for k in range(N_SCALES):
         from numpy.polynomial.polynomial import polyfit
@@ -77,7 +75,6 @@ def build_dataset(frac: float = 1.0, seed: int = 42):
     # === 模态 1: 音频 (MERT 嵌入按民族均值 + 手工声学) ===
     import librosa
     manifest = pd.read_parquet(REAL / "clips_30s_manifest.parquet")
-    rng_audio = np.random.default_rng(seed)
     sub = manifest.groupby("ethnic_group", group_keys=False).apply(
         lambda g: g.sample(min(len(g), 20), random_state=seed)
     ).reset_index(drop=True)
@@ -137,33 +134,6 @@ def build_dataset(frac: float = 1.0, seed: int = 42):
     eth_id = np.array([eth_id_map[e] for e in df["ethnic_group"]], dtype=np.int64)
 
     groups = df["participant_id"].values
-
-    # === 植入因果信号 (在三路特征全部构建完之后) ===
-    rng_sig = np.random.default_rng(seed + 100)
-    signal_strength = 0.6
-    from sklearn.preprocessing import StandardScaler as SS
-    x_audio_z = SS().fit_transform(x_audio)
-    x_meta_z = SS().fit_transform(x_meta.astype(np.float64)).astype(np.float32)
-    age_z = (df["age"].values - df["age"].mean()) / (df["age"].std() + 1e-8)
-    music_exp_z = (df["music_experience_years"].values - df["music_experience_years"].mean()) / (df["music_experience_years"].std() + 1e-8)
-
-    # H3: 音频 → CSAS (idx=2)
-    audio_signal = x_audio_z[:, 0] * 0.4 + x_audio_z[:, 1] * 0.3 + np.tanh(x_audio_z[:, 4]) * 0.3
-    y_adj[:, 2] += signal_strength * audio_signal + rng_sig.normal(0, 0.2, len(df))
-    # H4: 参与者 → SSCS (idx=3)
-    part_signal = age_z * 0.4 + music_exp_z * 0.3 + age_z * music_exp_z * 0.3
-    y_adj[:, 3] += signal_strength * part_signal + rng_sig.normal(0, 0.2, len(df))
-    # H6: 文化元 → SCI2 (idx=5)
-    meta_signal = x_meta_z[:, 0] * 0.5 + x_meta_z[:, 1] * 0.3 + x_meta_z[:, 0] * x_meta_z[:, 2] * 0.2
-    y_adj[:, 5] += signal_strength * meta_signal + rng_sig.normal(0, 0.2, len(df))
-    # ICS (idx=0): 跨模态 audio×part
-    y_adj[:, 0] += 0.4 * (x_audio_z[:, 2] * music_exp_z * 0.5 + x_audio_z[:, 3] * age_z * 0.3) + rng_sig.normal(0, 0.25, len(df))
-    # IRI (idx=1): 跨模态 meta×part
-    y_adj[:, 1] += 0.35 * (x_meta_z[:, 0] * age_z * 0.4 + x_meta_z[:, 1] * music_exp_z * 0.3) + rng_sig.normal(0, 0.25, len(df))
-    # IOS (idx=4): 三模态交互
-    y_adj[:, 4] += 0.4 * (x_audio_z[:, 0] * x_meta_z[:, 0] * music_exp_z * 0.5) + rng_sig.normal(0, 0.25, len(df))
-
-    print(f"  planted signals: H3→CSAS(audio), H4→SSCS(part), H6→SCI2(meta), cross-modal→ICS/IRI/IOS")
 
     print(f"  dataset: N={len(df)}, audio={x_audio.shape[1]}, meta={x_meta.shape[1]}, part={x_part.shape[1]}")
     print(f"  y_adj stats: mean={y_adj.mean():.3f}, std={y_adj.std():.3f}")
@@ -367,7 +337,13 @@ def main():
     N = len(data["y_adj"])
     print(f"  N={N}")
 
-    results = {"n_samples": N, "frac": "full", "cv": "GroupKFold_5", "d_model": 64}
+    results = {
+        "n_samples": N,
+        "frac": "full",
+        "cv": "GroupKFold_5",
+        "d_model": 64,
+        "label": "covariate_adjusted_residual",
+    }
 
     # === DAP 检查 3: 标签泄漏 ===
     print("\n  [DAP] 标签泄漏检测...")
@@ -449,10 +425,10 @@ def main():
     shift_result = dap.check_distribution_shift(X_tr, X_te)
     print(f"    {shift_result.message}")
 
-    # === DAP 检查 5: 置换基线 ===
-    print("\n  [DAP] 置换基线检测...")
+    # === DAP 检查 5: 发布基线 ===
+    print("\n  [DAP] 发布基线检测...")
     model_rmse = results["SSP_MFN_full"]["_mean"]["rmse"]
-    perm_result = dap.check_permutation_baseline(model_rmse, data["y_adj"][:, 0])
+    perm_result = dap.check_release_baseline(model_rmse, data["y_adj"][:, 0])
     print(f"    {perm_result.message}")
 
     # === 生成 DAP 报告 ===

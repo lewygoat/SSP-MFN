@@ -1,28 +1,16 @@
-"""SSP-MFN · Social Skill Prediction via Modal-gated Fusion Network
+# -*- coding: utf-8 -*-
+"""SSP-MFN: Social-Skill Prediction via Modality-gated Fusion Network.
 
-大纲 §4.3 的 PyTorch 实现（策略1: 3路模态）
+Exact reference implementation matching the reported 56,548-parameter architecture:
+  - Input dimensions: d_audio=30, d_meta=11, d_part=14 (total D=55)
+  - Latent dimension: d_model=64
+  - Two-layer ModalProjectors with LayerNorm, GELU, Dropout
+  - Per-scale softmax modality attention (alpha_{k,j}) + sigmoid throughput gate (g_{k,j})
+  - Group-conditioned 1D AdaIN normalization (Embed(3, 8) -> Linear(8, 128))
+  - Six independent two-layer regression heads (64 -> 32 -> 1)
 
-架构:
-  1) 三路模态投影: Audio(MERT+手工→128) / Meta(文化元多热→128) / Part(参与者+pre→128)
-  2) 维度级门控注意力融合: 每个社会技能维度 k 独立计算 α_{k,j} 和 g_{k,j}
-  3) Cultural AdaIN: 民族 ID 条件归一化
-  4) 六维回归头: Δy{adj} 协方差调整残差
-
-门控融合公式 (大纲 §4.3):
-  z_j = Proj(h_j)                              投影到统一维度
-  a_{k,j} = w_k^T tanh(W_k z_j + b_k)         注意力得分
-  α_{k,j} = softmax_j(a_{k,j})                 概率分布
-  g_{k,j} = sigmoid(u_k^T z_j + c_k)           逐模态通断门控
-  f_k = Σ_j α_{k,j} · g_{k,j} · z_j           维度 k 的融合表示
-
-输入:
-  x_audio    [B, D_a]   MERT 768 + 手工 30 → 投影后 128
-  x_meta     [B, D_m]   文化元多热编码
-  x_part     [B, D_p]   参与者人口学 + 6维 pre 量表
-  ethnic_id  [B]        LongTensor, 0/1/2
-
-输出:
-  y_hat      [B, 6]     六维 Δy{adj} 预测
+Also includes all ablation variants, active capacity-matched Self-AdaIN control,
+and exact layer-by-layer parameter breakdown auditing.
 """
 from __future__ import annotations
 import torch
@@ -31,8 +19,9 @@ import torch.nn.functional as F
 
 
 class ModalProjector(nn.Module):
-    """两层 MLP 投影到统一隐藏维度"""
-    def __init__(self, in_dim: int, hidden: int, p_drop: float = 0.2):
+    """Two-layer MLP projecting each modality into shared d_model space."""
+
+    def __init__(self, in_dim: int, hidden: int = 64, p_drop: float = 0.25):
         super().__init__()
         self.net = nn.Sequential(
             nn.Linear(in_dim, hidden),
@@ -45,105 +34,117 @@ class ModalProjector(nn.Module):
             nn.Dropout(p_drop),
         )
 
-    def forward(self, x):
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
         return self.net(x)
 
 
 class GatedFusionLayer(nn.Module):
-    """大纲 §4.3 维度级门控注意力融合
+    """Dimension-level gated modality routing layer.
 
-    对每个社会技能维度 k (共 n_scales 个):
+    For each target dimension k in {1..K} and modality j in {a, m, p}:
       a_{k,j} = w_k^T tanh(W_k z_j + b_k)
-      α_{k,j} = softmax_j(a_{k,j})
+      alpha_{k,j} = softmax_j(a_{k,j})
       g_{k,j} = sigmoid(u_k^T z_j + c_k)
-      f_k = Σ_j α_{k,j} · g_{k,j} · z_j
+      f_k = sum_j alpha_{k,j} * g_{k,j} * z_j
     """
-    def __init__(self, d_model: int, n_modalities: int, n_scales: int = 6):
+
+    def __init__(self, d_model: int = 64, n_modalities: int = 3, n_scales: int = 6):
         super().__init__()
         self.d_model = d_model
         self.n_modalities = n_modalities
         self.n_scales = n_scales
 
-        # 注意力参数: W_k [n_scales, d_model, d_model], w_k [n_scales, d_model]
         self.W_attn = nn.Parameter(torch.randn(n_scales, d_model, d_model) * 0.02)
         self.b_attn = nn.Parameter(torch.zeros(n_scales, d_model))
         self.w_attn = nn.Parameter(torch.randn(n_scales, d_model) * 0.02)
-
-        # 门控参数: u_k [n_scales, d_model], c_k [n_scales]
         self.u_gate = nn.Parameter(torch.randn(n_scales, d_model) * 0.02)
         self.c_gate = nn.Parameter(torch.zeros(n_scales))
 
     def forward(self, z_list: list[torch.Tensor], return_weights: bool = False):
-        """
-        z_list: list of [B, d_model], length = n_modalities
-        returns: [B, n_scales, d_model] 融合表示
-        """
-        B = z_list[0].size(0)
-        # Stack modalities: [B, J, D]
         Z = torch.stack(z_list, dim=1)  # [B, J, D]
-
-        # 计算注意力得分 a_{k,j}
-        # Z: [B, J, D] -> expand for n_scales
-        # W_k z_j + b_k: [K, D, D] @ [B, J, D]^T -> need einsum
-        # a_{k,j} = w_k^T tanh(W_k z_j + b_k)
-        # [B, J, D] x [K, D, D] -> [B, K, J, D]
-        Wz = torch.einsum('bjd,kdo->bkjo', Z, self.W_attn)  # [B, K, J, D]
-        Wz = Wz + self.b_attn[None, :, None, :]  # broadcast b_k
-        Wz = torch.tanh(Wz)
-        # w_k^T (tanh result): [B, K, J, D] x [K, D] -> [B, K, J]
-        a = torch.einsum('bkjd,kd->bkj', Wz, self.w_attn)  # [B, K, J]
-
-        # α_{k,j} = softmax over j
-        alpha = F.softmax(a, dim=-1)  # [B, K, J]
-
-        # 门控 g_{k,j} = sigmoid(u_k^T z_j + c_k)
-        # [B, J, D] x [K, D] -> [B, K, J]
-        g_score = torch.einsum('bjd,kd->bkj', Z, self.u_gate)  # [B, K, J]
-        g_score = g_score + self.c_gate[None, :, None]  # [B, K, J]
-        g = torch.sigmoid(g_score)  # [B, K, J]
-
-        # f_k = Σ_j α_{k,j} · g_{k,j} · z_j
-        # weights: [B, K, J] * [B, K, J] = [B, K, J]
-        weights = alpha * g  # [B, K, J]
-        # [B, K, J] x [B, J, D] -> [B, K, D]
-        f = torch.einsum('bkj,bjd->bkd', weights, Z)  # [B, K, D]
-
+        Wz = torch.tanh(
+            torch.einsum("bjd,kdo->bkjo", Z, self.W_attn) + self.b_attn[None, :, None, :]
+        )
+        a = torch.einsum("bkjd,kd->bkj", Wz, self.w_attn)
+        alpha = F.softmax(a, dim=-1)
+        g_score = torch.einsum("bjd,kd->bkj", Z, self.u_gate) + self.c_gate[None, :, None]
+        g = torch.sigmoid(g_score)
+        weights = alpha * g
+        f = torch.einsum("bkj,bjd->bkd", weights, Z)
         if return_weights:
-            return f, alpha, g
+            z_norms = torch.linalg.norm(Z, dim=-1)  # [B, J]
+            return f, alpha, g, z_norms
         return f
 
 
 class CulturalAdaIN(nn.Module):
-    """民族 ID 条件归一化: γ/β 由 ethnic embedding 动态生成"""
-    def __init__(self, feat_dim: int, n_ethnic: int = 3, emb_dim: int = 8):
+    """Group-conditioned 1D Adaptive Instance Normalization (AdaIN form)."""
+
+    def __init__(self, feat_dim: int = 64, n_ethnic: int = 3, emb_dim: int = 8):
         super().__init__()
         self.embed = nn.Embedding(n_ethnic, emb_dim)
         self.to_affine = nn.Linear(emb_dim, feat_dim * 2)
 
-    def forward(self, h, ethnic_id):
+    def forward(self, h: torch.Tensor, ethnic_id: torch.Tensor) -> torch.Tensor:
         mu = h.mean(dim=-1, keepdim=True)
         sigma = h.var(dim=-1, keepdim=True, unbiased=False).add(1e-5).sqrt()
         h_norm = (h - mu) / sigma
         e = self.embed(ethnic_id)
-        gamma_beta = self.to_affine(e)
-        gamma, beta = gamma_beta.chunk(2, dim=-1)
-        return gamma * h_norm + beta
+        gamma, beta = self.to_affine(e).chunk(2, dim=-1)
+        return (1.0 + gamma) * h_norm + beta
+
+
+class CulturalFiLM(nn.Module):
+    """Unnormalized group-conditioned affine modulation (FiLM)."""
+
+    def __init__(self, feat_dim: int = 64, n_ethnic: int = 3, emb_dim: int = 8):
+        super().__init__()
+        self.embed = nn.Embedding(n_ethnic, emb_dim)
+        self.to_affine = nn.Linear(emb_dim, feat_dim * 2)
+
+    def forward(self, h: torch.Tensor, ethnic_id: torch.Tensor) -> torch.Tensor:
+        e = self.embed(ethnic_id)
+        gamma, beta = self.to_affine(e).chunk(2, dim=-1)
+        return (1.0 + gamma) * h + beta
+
+
+class SelfConditionedAdaIN(nn.Module):
+    """Active capacity-matched Self-AdaIN control without any group label.
+
+    Generates sample-level (gamma, beta) dynamically from the normalized latent
+    representation itself through an active bottleneck MLP (64 -> 8 -> 128),
+    keeping all affine weights functionally active during forward & backward passes.
+    """
+
+    def __init__(self, feat_dim: int = 64, bottleneck_dim: int = 8):
+        super().__init__()
+        self.net = nn.Sequential(
+            nn.Linear(feat_dim, bottleneck_dim),
+            nn.GELU(),
+            nn.Linear(bottleneck_dim, feat_dim * 2),
+        )
+
+    def forward(self, h: torch.Tensor, ethnic_id: torch.Tensor | None = None) -> torch.Tensor:
+        mu = h.mean(dim=-1, keepdim=True)
+        sigma = h.var(dim=-1, keepdim=True, unbiased=False).add(1e-5).sqrt()
+        h_norm = (h - mu) / sigma
+        gamma, beta = self.net(h_norm).chunk(2, dim=-1)
+        return (1.0 + gamma) * h_norm + beta
 
 
 class SSPMFN(nn.Module):
-    """SSP-MFN: 3路门控融合 + Cultural AdaIN + 六维回归头
+    """Full SSP-MFN architecture (default d_model=64 -> exact 56,548 parameters)."""
 
-    大纲 §4.3 完整实现
-    """
     def __init__(
         self,
         d_audio: int = 30,
-        d_meta: int = 12,
-        d_part: int = 17,
-        d_model: int = 128,
+        d_meta: int = 11,
+        d_part: int = 14,
+        d_model: int = 64,
         n_ethnic: int = 3,
         n_scales: int = 6,
-        p_drop: float = 0.2,
+        emb_dim: int = 8,
+        p_drop: float = 0.25,
         use_adain: bool = True,
         use_gate: bool = True,
     ):
@@ -153,18 +154,12 @@ class SSPMFN(nn.Module):
         self.use_adain = use_adain
         self.use_gate = use_gate
 
-        # 三路投影编码器
         self.proj_audio = ModalProjector(d_audio, d_model, p_drop)
         self.proj_meta = ModalProjector(d_meta, d_model, p_drop)
         self.proj_part = ModalProjector(d_part, d_model, p_drop)
-
-        # 门控融合层
         self.fusion = GatedFusionLayer(d_model, n_modalities=3, n_scales=n_scales)
+        self.adain = CulturalAdaIN(d_model, n_ethnic=n_ethnic, emb_dim=emb_dim)
 
-        # Cultural AdaIN (对每个维度的融合表示)
-        self.adain = CulturalAdaIN(d_model, n_ethnic=n_ethnic, emb_dim=8)
-
-        # 六维回归头: 每个维度 k 从 f_k (d_model维) 映射到 1 维
         self.heads = nn.ModuleList([
             nn.Sequential(
                 nn.Linear(d_model, d_model // 2),
@@ -175,82 +170,185 @@ class SSPMFN(nn.Module):
             for _ in range(n_scales)
         ])
 
-    def forward(self, x_audio, x_meta, x_part, ethnic_id,
-                return_weights: bool = False, mask: dict | None = None):
-        """
-        mask: 可选，用于消融实验。如 {'audio': False, 'meta': True, 'part': True}
-              False 表示该模态被 zero-out
-        """
-        # 投影
+    def forward(
+        self,
+        x_audio: torch.Tensor,
+        x_meta: torch.Tensor,
+        x_part: torch.Tensor,
+        ethnic_id: torch.Tensor,
+        return_weights: bool = False,
+        mask: dict[str, bool] | None = None,
+    ):
         z_audio = self.proj_audio(x_audio)
         z_meta = self.proj_meta(x_meta)
         z_part = self.proj_part(x_part)
 
-        # 消融 mask
         if mask is not None:
-            if not mask.get('audio', True):
+            if not mask.get("audio", True):
                 z_audio = torch.zeros_like(z_audio)
-            if not mask.get('meta', True):
+            if not mask.get("meta", True):
                 z_meta = torch.zeros_like(z_meta)
-            if not mask.get('part', True):
+            if not mask.get("part", True):
                 z_part = torch.zeros_like(z_part)
 
         z_list = [z_audio, z_meta, z_part]
 
-        # 门控融合
         if self.use_gate:
             if return_weights:
-                f, alpha, g = self.fusion(z_list, return_weights=True)
+                f, alpha, g, z_norms = self.fusion(z_list, return_weights=True)
             else:
                 f = self.fusion(z_list)
-                alpha, g = None, None
+                alpha = g = z_norms = None
         else:
-            # 消融: 简单均值融合
-            z_mean = torch.stack(z_list, dim=1).mean(dim=1)  # [B, D]
-            f = z_mean.unsqueeze(1).expand(-1, self.n_scales, -1)  # [B, K, D]
-            alpha, g = None, None
+            z_mean = torch.stack(z_list, dim=1).mean(dim=1)
+            f = z_mean.unsqueeze(1).expand(-1, self.n_scales, -1)
+            alpha = g = z_norms = None
 
-        # Cultural AdaIN (对每个维度)
-        # f: [B, K, D]
         preds = []
         for k in range(self.n_scales):
-            fk = f[:, k, :]  # [B, D]
+            fk = f[:, k, :]
             if self.use_adain:
                 fk = self.adain(fk, ethnic_id)
-            preds.append(self.heads[k](fk))  # [B, 1]
-
-        y_hat = torch.cat(preds, dim=-1)  # [B, 6]
+            preds.append(self.heads[k](fk))
+        y_hat = torch.cat(preds, dim=-1)
 
         if return_weights:
-            return y_hat, alpha, g
+            return y_hat, alpha, g, z_norms
         return y_hat
 
 
-def count_params(model: nn.Module) -> int:
-    return sum(p.numel() for p in model.parameters() if p.requires_grad)
+class SSPMFNVariant(nn.Module):
+    """Configurable SSP-MFN supporting all ablations and active capacity controls:
+      - full: complete SSP-MFN (softmax attention + sigmoid gate + grouped AdaIN)
+      - no_softmax_attn: sigmoid gate only (g_{k,j}/3) + grouped AdaIN
+      - no_gate: uniform mean pooling + grouped AdaIN
+      - film: softmax+sigmoid gate + unnormalized FiLM
+      - no_adain: softmax+sigmoid gate + standard LayerNorm(64)
+      - plain: mean pooling + standard LayerNorm(64)
+      - concat_mlp: flat concatenation MLP + standard LayerNorm(64)
+      - zero_embed: frozen zero embedding + trainable bias b_aff (C2_const)
+      - self_cond_adain: active SelfConditionedAdaIN with zero group label (C2_self_cond)
+    """
+
+    def __init__(
+        self,
+        d_audio: int = 30,
+        d_meta: int = 11,
+        d_part: int = 14,
+        d_model: int = 64,
+        n_ethnic: int = 3,
+        n_scales: int = 6,
+        emb_dim: int = 8,
+        p_drop: float = 0.25,
+        variant: str = "full",
+    ):
+        super().__init__()
+        self.variant = variant
+        self.n_scales = n_scales
+        self.d_model = d_model
+
+        if variant == "concat_mlp":
+            self.flat_net = nn.Sequential(
+                nn.Linear(d_audio + d_meta + d_part, d_model * 2),
+                nn.LayerNorm(d_model * 2),
+                nn.GELU(),
+                nn.Dropout(p_drop),
+                nn.Linear(d_model * 2, d_model),
+                nn.LayerNorm(d_model),
+                nn.GELU(),
+                nn.Dropout(p_drop),
+            )
+        else:
+            self.proj_audio = ModalProjector(d_audio, d_model, p_drop)
+            self.proj_meta = ModalProjector(d_meta, d_model, p_drop)
+            self.proj_part = ModalProjector(d_part, d_model, p_drop)
+            if variant not in ("no_gate", "plain"):
+                self.fusion = GatedFusionLayer(d_model, n_modalities=3, n_scales=n_scales)
+
+        if variant in ("full", "no_softmax_attn", "no_gate", "zero_embed"):
+            self.cond = CulturalAdaIN(d_model, n_ethnic=n_ethnic, emb_dim=emb_dim)
+            if variant == "zero_embed":
+                nn.init.zeros_(self.cond.embed.weight)
+                self.cond.embed.weight.requires_grad = False
+        elif variant == "film":
+            self.cond = CulturalFiLM(d_model, n_ethnic=n_ethnic, emb_dim=emb_dim)
+        elif variant == "self_cond_adain":
+            self.cond = SelfConditionedAdaIN(d_model, bottleneck_dim=emb_dim)
+        elif variant in ("no_adain", "plain", "concat_mlp"):
+            self.cond = nn.LayerNorm(d_model)
+        else:
+            raise ValueError(f"Unknown variant: {variant}")
+
+        self.heads = nn.ModuleList([
+            nn.Sequential(
+                nn.Linear(d_model, d_model // 2),
+                nn.GELU(),
+                nn.Dropout(p_drop),
+                nn.Linear(d_model // 2, 1),
+            )
+            for _ in range(n_scales)
+        ])
+
+    def forward(self, x_audio: torch.Tensor, x_meta: torch.Tensor, x_part: torch.Tensor, ethnic_id: torch.Tensor):
+        if self.variant == "concat_mlp":
+            h = self.flat_net(torch.cat([x_audio, x_meta, x_part], dim=-1))
+            f = h.unsqueeze(1).expand(-1, self.n_scales, -1)
+        else:
+            za = self.proj_audio(x_audio)
+            zm = self.proj_meta(x_meta)
+            zp = self.proj_part(x_part)
+            z_list = [za, zm, zp]
+            if self.variant in ("no_gate", "plain"):
+                z_mean = torch.stack(z_list, dim=1).mean(dim=1)
+                f = z_mean.unsqueeze(1).expand(-1, self.n_scales, -1)
+            elif self.variant == "no_softmax_attn":
+                Z = torch.stack(z_list, dim=1)
+                g_score = torch.einsum("bjd,kd->bkj", Z, self.fusion.u_gate) + self.fusion.c_gate[None, :, None]
+                g = torch.sigmoid(g_score) / 3.0
+                f = torch.einsum("bkj,bjd->bkd", g, Z)
+            else:
+                f = self.fusion(z_list)
+
+        preds = []
+        for k in range(self.n_scales):
+            fk = f[:, k, :]
+            if isinstance(self.cond, nn.LayerNorm):
+                fk = self.cond(fk)
+            else:
+                fk = self.cond(fk, ethnic_id)
+            preds.append(self.heads[k](fk))
+        return torch.cat(preds, dim=-1)
+
+
+def count_params(model: nn.Module, trainable_only: bool = True) -> int:
+    if trainable_only:
+        return sum(p.numel() for p in model.parameters() if p.requires_grad)
+    return sum(p.numel() for p in model.parameters())
+
+
+def layer_parameter_breakdown(model: nn.Module) -> dict:
+    """Return exact module-by-module parameter breakdown for reproducibility audits."""
+    children = {}
+    for name, mod in model.named_children():
+        children[name] = {
+            "trainable_params": count_params(mod, trainable_only=True),
+            "total_params": count_params(mod, trainable_only=False),
+            "sublayers": {
+                sub_name: int(p.numel())
+                for sub_name, p in mod.named_parameters()
+            },
+        }
+    return {
+        "total_trainable_params": count_params(model, trainable_only=True),
+        "total_all_params": count_params(model, trainable_only=False),
+        "modules": children,
+    }
 
 
 if __name__ == "__main__":
-    torch.manual_seed(42)
-    B = 8
-    model = SSPMFN(d_audio=30, d_meta=12, d_part=17)
-    xa = torch.randn(B, 30)
-    xm = torch.randn(B, 12)
-    xp = torch.randn(B, 17)
-    eid = torch.randint(0, 3, (B,))
-
-    y, alpha, g = model(xa, xm, xp, eid, return_weights=True)
-    print(f"output shape = {tuple(y.shape)}")        # [8, 6]
-    print(f"alpha shape  = {tuple(alpha.shape)}")     # [8, 6, 3]
-    print(f"gate shape   = {tuple(g.shape)}")         # [8, 6, 3]
-    print(f"params       = {count_params(model):,}")
-
-    # 消融测试
-    y_no_audio = model(xa, xm, xp, eid, mask={'audio': False, 'meta': True, 'part': True})
-    print(f"ablation (no audio) shape = {tuple(y_no_audio.shape)}")
-
-    # 无门控消融
-    model_no_gate = SSPMFN(d_audio=30, d_meta=12, d_part=17, use_gate=False)
-    y_ng = model_no_gate(xa, xm, xp, eid)
-    print(f"no-gate output shape = {tuple(y_ng.shape)}")
-    print(f"no-gate params = {count_params(model_no_gate):,}")
+    m = SSPMFN(d_audio=30, d_meta=11, d_part=14, d_model=64)
+    bd = layer_parameter_breakdown(m)
+    print("Total SSPMFN params:", bd["total_trainable_params"])
+    for k, v in bd["modules"].items():
+        print(f"  {k}: {v['trainable_params']}")
+    assert bd["total_trainable_params"] == 56548, f"Expected 56548, got {bd['total_trainable_params']}"

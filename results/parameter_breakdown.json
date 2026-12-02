@@ -1,0 +1,98 @@
+{
+  "total_trainable_params": 56548,
+  "total_all_params": 56548,
+  "modules": {
+    "proj_audio": {
+      "trainable_params": 6400,
+      "total_params": 6400,
+      "sublayers": {
+        "net.0.weight": 1920,
+        "net.0.bias": 64,
+        "net.1.weight": 64,
+        "net.1.bias": 64,
+        "net.4.weight": 4096,
+        "net.4.bias": 64,
+        "net.5.weight": 64,
+        "net.5.bias": 64
+      }
+    },
+    "proj_meta": {
+      "trainable_params": 5184,
+      "total_params": 5184,
+      "sublayers": {
+        "net.0.weight": 704,
+        "net.0.bias": 64,
+        "net.1.weight": 64,
+        "net.1.bias": 64,
+        "net.4.weight": 4096,
+        "net.4.bias": 64,
+        "net.5.weight": 64,
+        "net.5.bias": 64
+      }
+    },
+    "proj_part": {
+      "trainable_params": 5376,
+      "total_params": 5376,
+      "sublayers": {
+        "net.0.weight": 896,
+        "net.0.bias": 64,
+        "net.1.weight": 64,
+        "net.1.bias": 64,
+        "net.4.weight": 4096,
+        "net.4.bias": 64,
+        "net.5.weight": 64,
+        "net.5.bias": 64
+      }
+    },
+    "fusion": {
+      "trainable_params": 25734,
+      "total_params": 25734,
+      "sublayers": {
+        "W_attn": 24576,
+        "b_attn": 384,
+        "w_attn": 384,
+        "u_gate": 384,
+        "c_gate": 6
+      }
+    },
+    "adain": {
+      "trainable_params": 1176,
+      "total_params": 1176,
+      "sublayers": {
+        "embed.weight": 24,
+        "to_affine.weight": 1024,
+        "to_affine.bias": 128
+      }
+    },
+    "heads": {
+      "trainable_params": 12678,
+      "total_params": 12678,
+      "sublayers": {
+        "0.0.weight": 2048,
+        "0.0.bias": 32,
+        "0.3.weight": 32,
+        "0.3.bias": 1,
+        "1.0.weight": 2048,
+        "1.0.bias": 32,
+        "1.3.weight": 32,
+        "1.3.bias": 1,
+        "2.0.weight": 2048,
+        "2.0.bias": 32,
+        "2.3.weight": 32,
+        "2.3.bias": 1,
+        "3.0.weight": 2048,
+        "3.0.bias": 32,
+        "3.3.weight": 32,
+        "3.3.bias": 1,
+        "4.0.weight": 2048,
+        "4.0.bias": 32,
+        "4.3.weight": 32,
+        "4.3.bias": 1,
+        "5.0.weight": 2048,
+        "5.0.bias": 32,
+        "5.3.weight": 32,
+        "5.3.bias": 1
+      }
+    }
+  }
+}

@@ -1,0 +1,16 @@
+# Legacy Round-1 Repository Audit (`commit b3fad9302674` -> v2 Revision)
+
+This directory documents the root causes of the reproducibility discrepancies identified during peer review of Round 1 (`commit b3fad9302674`, GitHub `lewygoat/SSP-MFN`) and maps each legacy artifact to its verified replacement in the v2 release (`src/`).
+
+## Root-Cause Audit Table
+
+| Round-1 Artifact / Claim | Observed Discrepancy in Review | Root Cause | Verified v2 Fix |
+| :--- | :--- | :--- | :--- |
+| Parameter count (`56,548` vs `d_model=128`) | Text/Fig. 1/Table S2 showed `d_model=64, D=55 -> 56,548` OR `d_model=128 -> 211,876`, creating internal contradiction | Stale v1 architectural draft parameters mixed into `main.tex` | Standardized everywhere to exact `D=55 (30+11+14)`, `d_model=64`, `emb_dim=8 -> 128` AdaIN affine outputs = **`56,548`** (`src/ssp_mfn.py`, `results/parameter_breakdown.json`) |
+| Sample counts (`850 participants` vs `220`) | Methods mixed participant count with session-record count (`850 x 3 = 2,550`) | Terminology conflation in Methods prose | Explicitly specified hierarchy (`N_part=220`, `N_obs=850` across `N_gath=150`, `N_clips=150` from 20 recordings, `N_site=3`) |
+| Data provenance / Zenodo DOI `10.5281/zenodo.14998246` | Zenodo `14998246` resolved to unrelated `SpectralWaves.jl`; field collection wording conflicted with benchmark reality | Placeholder DOI collision + inaccurate Methods framing | Removed `14998246` completely; transparently reframed `SyncEthMu-220-Bench` under Protocol B + added pure real external validation (`10.5281/zenodo.17725677`) + `[NEW_ZENODO_DOI_AFTER_UPLOAD]` placeholder |
+| Scale RMSE/MAE units & Table S1/S2 parity | Table S1 (`1.247`), `main.tex` (`RMSE=1.326 z-std` vs `MAE=0.341`), and Table S2 (`-0.032/-0.010`) conflicted | Mixed standardized vs raw units & un-regenerated v1 JSONs | All metrics computed in identical **raw 6-item sum-score residual units** from one unified `results/oof_predictions.npz`; `generate_tables_and_figures.py` asserts `max_diff < 1e-4` |
+| `EXP17` FLAML / TabNet / XGBoost stand-ins | Legacy code approximated some baselines instead of running native packages | Dependency shortcuts in Round-1 scripts | Native `xgboost.XGBRegressor`, `pytorch_tabnet.TabNetRegressor` (`num_workers=0`, multi-output `(N,6)`), `shap.TreeExplainer`, and `AutoML-Selector (Inner-CV)` executed directly |
+| Few-shot calibration (`LOGO`) | Target-group evaluation overlapped with support-pool samples | Non-disjoint sampling in v1 calibration helper | Replaced with strict **participant-disjoint** support/eval split (`cal_pids ∩ eval_pids = ∅`) audited by `DefensiveMonitor` |
+| Permutation sanity test `p < 0.0001` from `M=200` | Unbounded normal-z `p` reported alongside 200 refits | Parametric z-score substituted for exact bounded `p_emp` | Reports exact `p_emp = (b+1)/(M+1)` separately from `z_null` (`M_eval=1,000`, `M_refit=200`) |
+| MG-CFA & psychometric validation | Item-level partial invariance and exploratory `IRI*`/`SCI-2*` not clearly separated | Missing formal cross-group constraint checks | Exact multi-group MACS ML CFA (`src/psychometrics_mgcfa.py`); primary endpoint locked to 4 invariant scales (`R^2_4`) |

@@ -1,0 +1,49 @@
+{
+  "n_participants": 220,
+  "n_participant_sessions": 850,
+  "n_unique_gatherings": 150,
+  "n_unique_clips": 150,
+  "n_unique_source_recordings": 20,
+  "n_sites": 3,
+  "scales": [
+    "ICS",
+    "IRI",
+    "CSAS",
+    "SSCS",
+    "IOS",
+    "SCI2"
+  ],
+  "gt_modality_shares_18": {
+    "ICS": {
+      "audio": 0.1127,
+      "meta": 0.1099,
+      "part": 0.7774
+    },
+    "IRI": {
+      "audio": 0.2431,
+      "meta": 0.2564,
+      "part": 0.5005
+    },
+    "CSAS": {
+      "audio": 0.404,
+      "meta": 0.2391,
+      "part": 0.357
+    },
+    "SSCS": {
+      "audio": 0.5076,
+      "meta": 0.1387,
+      "part": 0.3537
+    },
+    "IOS": {
+      "audio": 0.1494,
+      "meta": 0.0932,
+      "part": 0.7575
+    },
+    "SCI2": {
+      "audio": 0.6448,
+      "meta": 0.1892,
+      "part": 0.166
+    }
+  },
+  "chronological_check_passed": true
+}

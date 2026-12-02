@@ -1,0 +1,862 @@
+{
+  "n_participants": 220,
+  "n_sessions": 850,
+  "invariance_criterion": "Cheung & Rensvold (2002) |Delta CFI| <= 0.010",
+  "scales": {
+    "ICS": {
+      "alpha_pre_overall": 0.601,
+      "alpha_pre_by_group": {
+        "Dong": 0.619,
+        "Tibetan": 0.543,
+        "Mongolian": 0.628
+      },
+      "alpha_post_overall": 0.454,
+      "alpha_pool": 0.578,
+      "omega_t_pre": 0.58,
+      "omega_t_pool": 0.559,
+      "r_ii_pre": 0.201,
+      "r_ii_pool": 0.186,
+      "r_pre_post": 0.937,
+      "change_reliability_est": 0.0,
+      "paf_loadings_pre": [
+        0.475,
+        0.389,
+        0.466,
+        0.4,
+        0.464,
+        0.403
+      ],
+      "mean_abs_loading_pre": 0.433,
+      "mg_cfa_pre": {
+        "configural": {
+          "chi2": 15.565,
+          "df": 27,
+          "cfi": 1.0,
+          "tli": 1.0,
+          "rmsea": 0.0,
+          "srmr": 0.0242,
+          "converged": true
+        },
+        "metric_full": {
+          "chi2": 34.043,
+          "df": 37,
+          "cfi": 1.0,
+          "tli": 1.0,
+          "rmsea": 0.0,
+          "srmr": 0.0401,
+          "converged": true,
+          "delta_cfi_vs_cfg": 0.0,
+          "delta_rmsea_vs_cfg": 0.0
+        },
+        "metric_partial": null,
+        "scalar_full": {
+          "chi2": 45.469,
+          "df": 47,
+          "cfi": 1.0,
+          "tli": 1.0,
+          "rmsea": 0.0,
+          "srmr": 0.0402,
+          "converged": true,
+          "delta_cfi_vs_met": 0.0,
+          "delta_rmsea_vs_met": 0.0
+        },
+        "scalar_partial": null,
+        "metric_invariance_status": "full",
+        "scalar_invariance_status": "full"
+      },
+      "mg_cfa_post": {
+        "configural": {
+          "chi2": 55.522,
+          "df": 27,
+          "cfi": 0.8357,
+          "tli": 0.7262,
+          "rmsea": 0.0353,
+          "srmr": 0.0524,
+          "converged": true
+        },
+        "metric_full": {
+          "chi2": 68.626,
+          "df": 37,
+          "cfi": 0.8179,
+          "tli": 0.7785,
+          "rmsea": 0.0318,
+          "srmr": 0.0598,
+          "converged": true,
+          "delta_cfi_vs_cfg": -0.0178,
+          "delta_rmsea_vs_cfg": -0.0035
+        },
+        "metric_partial": {
+          "chi2": 63.9,
+          "df": 35,
+          "cfi": 0.8336,
+          "tli": 0.786,
+          "rmsea": 0.0312,
+          "srmr": 0.0572,
+          "converged": true,
+          "freed_items": [
+            "ics_5"
+          ],
+          "delta_cfi_vs_cfg": -0.0021,
+          "delta_rmsea_vs_cfg": -0.0041
+        },
+        "scalar_full": {
+          "chi2": 69.61,
+          "df": 43,
+          "cfi": 0.8467,
+          "tli": 0.8396,
+          "rmsea": 0.027,
+          "srmr": 0.0576,
+          "converged": true,
+          "delta_cfi_vs_met": 0.0131,
+          "delta_rmsea_vs_met": -0.0042
+        },
+        "scalar_partial": null,
+        "metric_invariance_status": "partial",
+        "scalar_invariance_status": "full"
+      }
+    },
+    "IRI": {
+      "alpha_pre_overall": 0.169,
+      "alpha_pre_by_group": {
+        "Dong": 0.245,
+        "Tibetan": 0.153,
+        "Mongolian": 0.101
+      },
+      "alpha_post_overall": 0.063,
+      "alpha_pool": 0.275,
+      "omega_t_pre": 0.162,
+      "omega_t_pool": 0.254,
+      "r_ii_pre": 0.033,
+      "r_ii_pool": 0.06,
+      "r_pre_post": 0.879,
+      "change_reliability_est": 0.0,
+      "paf_loadings_pre": [
+        0.168,
+        0.172,
+        0.034,
+        0.18,
+        0.282,
+        0.212
+      ],
+      "mean_abs_loading_pre": 0.174,
+      "mg_cfa_pre": {
+        "configural": {
+          "chi2": 26.045,
+          "df": 27,
+          "cfi": 1.0,
+          "tli": 1.0,
+          "rmsea": 0.0,
+          "srmr": 0.0342,
+          "converged": true
+        },
+        "metric_full": {
+          "chi2": 34.809,
+          "df": 37,
+          "cfi": 1.0,
+          "tli": 1.0,
+          "rmsea": 0.0,
+          "srmr": 0.0414,
+          "converged": true,
+          "delta_cfi_vs_cfg": 0.0,
+          "delta_rmsea_vs_cfg": 0.0
+        },
+        "metric_partial": null,
+        "scalar_full": {
+          "chi2": 40.868,
+          "df": 47,
+          "cfi": 1.0,
+          "tli": 1.0,
+          "rmsea": 0.0,
+          "srmr": 0.0417,
+          "converged": true,
+          "delta_cfi_vs_met": 0.0,
+          "delta_rmsea_vs_met": 0.0
+        },
+        "scalar_partial": null,
+        "metric_invariance_status": "full",
+        "scalar_invariance_status": "full"
+      },
+      "mg_cfa_post": {
+        "configural": {
+          "chi2": 16.974,
+          "df": 27,
+          "cfi": 1.0,
+          "tli": 1.0,
+          "rmsea": 0.0,
+          "srmr": 0.0298,
+          "converged": false
+        },
+        "metric_full": {
+          "chi2": 26.454,
+          "df": 37,
+          "cfi": 1.0,
+          "tli": 1.0,
+          "rmsea": 0.0,
+          "srmr": 0.0381,
+          "converged": true,
+          "delta_cfi_vs_cfg": 0.0,
+          "delta_rmsea_vs_cfg": 0.0
+        },
+        "metric_partial": null,
+        "scalar_full": {
+          "chi2": 32.965,
+          "df": 47,
+          "cfi": 1.0,
+          "tli": 1.0,
+          "rmsea": 0.0,
+          "srmr": 0.0388,
+          "converged": true,
+          "delta_cfi_vs_met": 0.0,
+          "delta_rmsea_vs_met": 0.0
+        },
+        "scalar_partial": null,
+        "metric_invariance_status": "full",
+        "scalar_invariance_status": "full"
+      }
+    },
+    "CSAS": {
+      "alpha_pre_overall": 0.504,
+      "alpha_pre_by_group": {
+        "Dong": 0.493,
+        "Tibetan": 0.583,
+        "Mongolian": 0.431
+      },
+      "alpha_post_overall": 0.386,
+      "alpha_pool": 0.503,
+      "omega_t_pre": 0.479,
+      "omega_t_pool": 0.478,
+      "r_ii_pre": 0.145,
+      "r_ii_pool": 0.144,
+      "r_pre_post": 0.929,
+      "change_reliability_est": 0.0,
+      "paf_loadings_pre": [
+        0.356,
+        0.368,
+        0.341,
+        0.386,
+        0.371,
+        0.365
+      ],
+      "mean_abs_loading_pre": 0.364,
+      "mg_cfa_pre": {
+        "configural": {
+          "chi2": 34.097,
+          "df": 27,
+          "cfi": 0.9669,
+          "tli": 0.9448,
+          "rmsea": 0.0176,
+          "srmr": 0.0358,
+          "converged": true
+        },
+        "metric_full": {
+          "chi2": 45.825,
+          "df": 37,
+          "cfi": 0.9588,
+          "tli": 0.9499,
+          "rmsea": 0.0168,
+          "srmr": 0.0451,
+          "converged": true,
+          "delta_cfi_vs_cfg": -0.0081,
+          "delta_rmsea_vs_cfg": -0.0008
+        },
+        "metric_partial": null,
+        "scalar_full": {
+          "chi2": 53.881,
+          "df": 47,
+          "cfi": 0.9679,
+          "tli": 0.9693,
+          "rmsea": 0.0131,
+          "srmr": 0.0451,
+          "converged": true,
+          "delta_cfi_vs_met": 0.0091,
+          "delta_rmsea_vs_met": -0.0037
+        },
+        "scalar_partial": null,
+        "metric_invariance_status": "full",
+        "scalar_invariance_status": "full"
+      },
+      "mg_cfa_post": {
+        "configural": {
+          "chi2": 38.07,
+          "df": 27,
+          "cfi": 0.8879,
+          "tli": 0.8131,
+          "rmsea": 0.022,
+          "srmr": 0.0392,
+          "converged": true
+        },
+        "metric_full": {
+          "chi2": 45.844,
+          "df": 37,
+          "cfi": 0.9104,
+          "tli": 0.8911,
+          "rmsea": 0.0168,
+          "srmr": 0.0445,
+          "converged": true,
+          "delta_cfi_vs_cfg": 0.0225,
+          "delta_rmsea_vs_cfg": -0.0052
+        },
+        "metric_partial": null,
+        "scalar_full": {
+          "chi2": 57.197,
+          "df": 47,
+          "cfi": 0.8967,
+          "tli": 0.9011,
+          "rmsea": 0.016,
+          "srmr": 0.0457,
+          "converged": true,
+          "delta_cfi_vs_met": -0.0137,
+          "delta_rmsea_vs_met": -0.0008
+        },
+        "scalar_partial": {
+          "chi2": 53.952,
+          "df": 45,
+          "cfi": 0.9093,
+          "tli": 0.9093,
+          "rmsea": 0.0153,
+          "srmr": 0.0448,
+          "converged": true,
+          "freed_intercepts": [
+            "csas_2"
+          ],
+          "delta_cfi_vs_met": -0.0011,
+          "delta_rmsea_vs_met": -0.0015
+        },
+        "metric_invariance_status": "full",
+        "scalar_invariance_status": "partial"
+      }
+    },
+    "SSCS": {
+      "alpha_pre_overall": 0.522,
+      "alpha_pre_by_group": {
+        "Dong": 0.52,
+        "Tibetan": 0.475,
+        "Mongolian": 0.559
+      },
+      "alpha_post_overall": 0.35,
+      "alpha_pool": 0.501,
+      "omega_t_pre": 0.498,
+      "omega_t_pool": 0.478,
+      "r_ii_pre": 0.154,
+      "r_ii_pool": 0.143,
+      "r_pre_post": 0.933,
+      "change_reliability_est": 0.0,
+      "paf_loadings_pre": [
+        0.322,
+        0.351,
+        0.399,
+        0.423,
+        0.375,
+        0.386
+      ],
+      "mean_abs_loading_pre": 0.376,
+      "mg_cfa_pre": {
+        "configural": {
+          "chi2": 26.207,
+          "df": 27,
+          "cfi": 1.0,
+          "tli": 1.0,
+          "rmsea": 0.0,
+          "srmr": 0.0322,
+          "converged": true
+        },
+        "metric_full": {
+          "chi2": 38.501,
+          "df": 37,
+          "cfi": 0.9933,
+          "tli": 0.9918,
+          "rmsea": 0.0069,
+          "srmr": 0.042,
+          "converged": true,
+          "delta_cfi_vs_cfg": -0.0067,
+          "delta_rmsea_vs_cfg": 0.0069
+        },
+        "metric_partial": null,
+        "scalar_full": {
+          "chi2": 44.907,
+          "df": 47,
+          "cfi": 1.0,
+          "tli": 1.0,
+          "rmsea": 0.0,
+          "srmr": 0.042,
+          "converged": true,
+          "delta_cfi_vs_met": 0.0067,
+          "delta_rmsea_vs_met": -0.0069
+        },
+        "scalar_partial": null,
+        "metric_invariance_status": "full",
+        "scalar_invariance_status": "full"
+      },
+      "mg_cfa_post": {
+        "configural": {
+          "chi2": 54.678,
+          "df": 27,
+          "cfi": 0.7531,
+          "tli": 0.5885,
+          "rmsea": 0.0348,
+          "srmr": 0.0517,
+          "converged": true
+        },
+        "metric_full": {
+          "chi2": 77.641,
+          "df": 37,
+          "cfi": 0.6375,
+          "tli": 0.5591,
+          "rmsea": 0.036,
+          "srmr": 0.0645,
+          "converged": true,
+          "delta_cfi_vs_cfg": -0.1156,
+          "delta_rmsea_vs_cfg": 0.0012
+        },
+        "metric_partial": {
+          "chi2": 65.546,
+          "df": 33,
+          "cfi": 0.7097,
+          "tli": 0.6041,
+          "rmsea": 0.0341,
+          "srmr": 0.0575,
+          "converged": true,
+          "freed_items": [
+            "sscs_2",
+            "sscs_4"
+          ],
+          "delta_cfi_vs_cfg": -0.0434,
+          "delta_rmsea_vs_cfg": -0.0007
+        },
+        "scalar_full": {
+          "chi2": 67.439,
+          "df": 39,
+          "cfi": 0.7463,
+          "tli": 0.7073,
+          "rmsea": 0.0293,
+          "srmr": 0.0574,
+          "converged": true,
+          "delta_cfi_vs_met": 0.0366,
+          "delta_rmsea_vs_met": -0.0048
+        },
+        "scalar_partial": null,
+        "metric_invariance_status": "failed",
+        "scalar_invariance_status": "full"
+      }
+    },
+    "IOS": {
+      "alpha_pre_overall": 0.623,
+      "alpha_pre_by_group": {
+        "Dong": 0.626,
+        "Tibetan": 0.597,
+        "Mongolian": 0.644
+      },
+      "alpha_post_overall": 0.49,
+      "alpha_pool": 0.602,
+      "omega_t_pre": 0.602,
+      "omega_t_pool": 0.583,
+      "r_ii_pre": 0.216,
+      "r_ii_pool": 0.201,
+      "r_pre_post": 0.94,
+      "change_reliability_est": 0.0,
+      "paf_loadings_pre": [
+        0.453,
+        0.429,
+        0.48,
+        0.446,
+        0.44,
+        0.443
+      ],
+      "mean_abs_loading_pre": 0.448,
+      "mg_cfa_pre": {
+        "configural": {
+          "chi2": 25.728,
+          "df": 27,
+          "cfi": 1.0,
+          "tli": 1.0,
+          "rmsea": 0.0,
+          "srmr": 0.0299,
+          "converged": true
+        },
+        "metric_full": {
+          "chi2": 31.106,
+          "df": 37,
+          "cfi": 1.0,
+          "tli": 1.0,
+          "rmsea": 0.0,
+          "srmr": 0.0348,
+          "converged": true,
+          "delta_cfi_vs_cfg": 0.0,
+          "delta_rmsea_vs_cfg": 0.0
+        },
+        "metric_partial": null,
+        "scalar_full": {
+          "chi2": 55.471,
+          "df": 47,
+          "cfi": 0.979,
+          "tli": 0.9799,
+          "rmsea": 0.0146,
+          "srmr": 0.0347,
+          "converged": true,
+          "delta_cfi_vs_met": -0.021,
+          "delta_rmsea_vs_met": 0.0146
+        },
+        "scalar_partial": {
+          "chi2": 46.625,
+          "df": 45,
+          "cfi": 0.996,
+          "tli": 0.996,
+          "rmsea": 0.0065,
+          "srmr": 0.0348,
+          "converged": true,
+          "freed_intercepts": [
+            "ios_4"
+          ],
+          "delta_cfi_vs_met": -0.004,
+          "delta_rmsea_vs_met": 0.0065
+        },
+        "metric_invariance_status": "full",
+        "scalar_invariance_status": "partial"
+      },
+      "mg_cfa_post": {
+        "configural": {
+          "chi2": 56.203,
+          "df": 27,
+          "cfi": 0.862,
+          "tli": 0.7699,
+          "rmsea": 0.0357,
+          "srmr": 0.0503,
+          "converged": true
+        },
+        "metric_full": {
+          "chi2": 60.928,
+          "df": 37,
+          "cfi": 0.8869,
+          "tli": 0.8624,
+          "rmsea": 0.0276,
+          "srmr": 0.0528,
+          "converged": true,
+          "delta_cfi_vs_cfg": 0.0249,
+          "delta_rmsea_vs_cfg": -0.0081
+        },
+        "metric_partial": null,
+        "scalar_full": {
+          "chi2": 93.831,
+          "df": 47,
+          "cfi": 0.7786,
+          "tli": 0.788,
+          "rmsea": 0.0343,
+          "srmr": 0.0543,
+          "converged": true,
+          "delta_cfi_vs_met": -0.1083,
+          "delta_rmsea_vs_met": 0.0067
+        },
+        "scalar_partial": {
+          "chi2": 73.31,
+          "df": 43,
+          "cfi": 0.8567,
+          "tli": 0.8501,
+          "rmsea": 0.0288,
+          "srmr": 0.0528,
+          "converged": true,
+          "freed_intercepts": [
+            "ios_2",
+            "ios_3"
+          ],
+          "delta_cfi_vs_met": -0.0302,
+          "delta_rmsea_vs_met": 0.0012
+        },
+        "metric_invariance_status": "full",
+        "scalar_invariance_status": "failed"
+      }
+    },
+    "SCI2": {
+      "alpha_pre_overall": 0.174,
+      "alpha_pre_by_group": {
+        "Dong": 0.202,
+        "Tibetan": 0.13,
+        "Mongolian": 0.188
+      },
+      "alpha_post_overall": -0.241,
+      "alpha_pool": 0.167,
+      "omega_t_pre": 0.162,
+      "omega_t_pool": 0.049,
+      "r_ii_pre": 0.034,
+      "r_ii_pool": 0.034,
+      "r_pre_post": 0.83,
+      "change_reliability_est": 0.0,
+      "paf_loadings_pre": [
+        0.097,
+        0.215,
+        0.131,
+        0.229,
+        0.18,
+        0.192
+      ],
+      "mean_abs_loading_pre": 0.174,
+      "mg_cfa_pre": {
+        "configural": {
+          "chi2": 23.584,
+          "df": 27,
+          "cfi": 1.0,
+          "tli": 1.0,
+          "rmsea": 0.0,
+          "srmr": 0.0337,
+          "converged": true
+        },
+        "metric_full": {
+          "chi2": 34.225,
+          "df": 37,
+          "cfi": 1.0,
+          "tli": 1.0,
+          "rmsea": 0.0,
+          "srmr": 0.0402,
+          "converged": true,
+          "delta_cfi_vs_cfg": 0.0,
+          "delta_rmsea_vs_cfg": 0.0
+        },
+        "metric_partial": null,
+        "scalar_full": {
+          "chi2": 43.174,
+          "df": 47,
+          "cfi": 1.0,
+          "tli": 1.0,
+          "rmsea": 0.0,
+          "srmr": 0.0421,
+          "converged": true,
+          "delta_cfi_vs_met": 0.0,
+          "delta_rmsea_vs_met": 0.0
+        },
+        "scalar_partial": null,
+        "metric_invariance_status": "full",
+        "scalar_invariance_status": "full"
+      },
+      "mg_cfa_post": {
+        "configural": {
+          "chi2": 18.89,
+          "df": 27,
+          "cfi": 1.0,
+          "tli": 1.0,
+          "rmsea": 0.0,
+          "srmr": 0.0309,
+          "converged": true
+        },
+        "metric_full": {
+          "chi2": 29.701,
+          "df": 37,
+          "cfi": 1.0,
+          "tli": 1.0,
+          "rmsea": 0.0,
+          "srmr": 0.0401,
+          "converged": true,
+          "delta_cfi_vs_cfg": 0.0,
+          "delta_rmsea_vs_cfg": 0.0
+        },
+        "metric_partial": null,
+        "scalar_full": {
+          "chi2": 618.399,
+          "df": 47,
+          "cfi": 0.0,
+          "tli": 0.0,
+          "rmsea": 0.1198,
+          "srmr": 0.0464,
+          "converged": true,
+          "freed_intercepts": [],
+          "delta_cfi_vs_met": -1.0,
+          "delta_rmsea_vs_met": 0.1198
+        },
+        "scalar_partial": {
+          "chi2": 618.399,
+          "df": 47,
+          "cfi": 0.0,
+          "tli": 0.0,
+          "rmsea": 0.1198,
+          "srmr": 0.0464,
+          "converged": true,
+          "freed_intercepts": [],
+          "delta_cfi_vs_met": -1.0,
+          "delta_rmsea_vs_met": 0.1198
+        },
+        "metric_invariance_status": "full",
+        "scalar_invariance_status": "failed"
+      }
+    }
+  },
+  "item_total_exploratory": {
+    "IRI": {
+      "pre": [
+        {
+          "item": "iri_1",
+          "mean": 2.022,
+          "sd": 0.842,
+          "r_it": 0.071,
+          "alpha_del": 0.143
+        },
+        {
+          "item": "iri_2",
+          "mean": 2.042,
+          "sd": 0.802,
+          "r_it": 0.056,
+          "alpha_del": 0.156
+        },
+        {
+          "item": "iri_3",
+          "mean": 2.108,
+          "sd": 0.85,
+          "r_it": 0.01,
+          "alpha_del": 0.199
+        },
+        {
+          "item": "iri_4",
+          "mean": 2.045,
+          "sd": 0.824,
+          "r_it": 0.063,
+          "alpha_del": 0.151
+        },
+        {
+          "item": "iri_5",
+          "mean": 2.004,
+          "sd": 0.82,
+          "r_it": 0.14,
+          "alpha_del": 0.079
+        },
+        {
+          "item": "iri_6",
+          "mean": 2.051,
+          "sd": 0.823,
+          "r_it": 0.079,
+          "alpha_del": 0.136
+        }
+      ],
+      "post": [
+        {
+          "item": "iri_1",
+          "mean": 2.393,
+          "sd": 0.959,
+          "r_it": 0.046,
+          "alpha_del": 0.029
+        },
+        {
+          "item": "iri_2",
+          "mean": 2.412,
+          "sd": 0.971,
+          "r_it": -0.0,
+          "alpha_del": 0.078
+        },
+        {
+          "item": "iri_3",
+          "mean": 2.455,
+          "sd": 0.972,
+          "r_it": -0.03,
+          "alpha_del": 0.109
+        },
+        {
+          "item": "iri_4",
+          "mean": 2.42,
+          "sd": 0.932,
+          "r_it": 0.02,
+          "alpha_del": 0.056
+        },
+        {
+          "item": "iri_5",
+          "mean": 2.373,
+          "sd": 0.961,
+          "r_it": 0.051,
+          "alpha_del": 0.024
+        },
+        {
+          "item": "iri_6",
+          "mean": 2.415,
+          "sd": 0.964,
+          "r_it": 0.06,
+          "alpha_del": 0.014
+        }
+      ]
+    },
+    "SCI2": {
+      "pre": [
+        {
+          "item": "sci2_1",
+          "mean": 2.038,
+          "sd": 0.834,
+          "r_it": 0.046,
+          "alpha_del": 0.173
+        },
+        {
+          "item": "sci2_2",
+          "mean": 2.076,
+          "sd": 0.818,
+          "r_it": 0.083,
+          "alpha_del": 0.14
+        },
+        {
+          "item": "sci2_3",
+          "mean": 2.02,
+          "sd": 0.801,
+          "r_it": 0.052,
+          "alpha_del": 0.166
+        },
+        {
+          "item": "sci2_4",
+          "mean": 2.021,
+          "sd": 0.823,
+          "r_it": 0.092,
+          "alpha_del": 0.131
+        },
+        {
+          "item": "sci2_5",
+          "mean": 2.022,
+          "sd": 0.813,
+          "r_it": 0.085,
+          "alpha_del": 0.138
+        },
+        {
+          "item": "sci2_6",
+          "mean": 2.055,
+          "sd": 0.835,
+          "r_it": 0.072,
+          "alpha_del": 0.149
+        }
+      ],
+      "post": [
+        {
+          "item": "sci2_1",
+          "mean": 2.353,
+          "sd": 0.983,
+          "r_it": -0.062,
+          "alpha_del": -0.217
+        },
+        {
+          "item": "sci2_2",
+          "mean": 2.435,
+          "sd": 0.964,
+          "r_it": -0.041,
+          "alpha_del": -0.246
+        },
+        {
+          "item": "sci2_3",
+          "mean": 2.434,
+          "sd": 0.981,
+          "r_it": -0.102,
+          "alpha_del": -0.164
+        },
+        {
+          "item": "sci2_4",
+          "mean": 2.453,
+          "sd": 1.085,
+          "r_it": -0.088,
+          "alpha_del": -0.181
+        },
+        {
+          "item": "sci2_5",
+          "mean": 2.346,
+          "sd": 0.948,
+          "r_it": 0.01,
+          "alpha_del": -0.315
+        },
+        {
+          "item": "sci2_6",
+          "mean": 2.479,
+          "sd": 1.213,
+          "r_it": -0.17,
+          "alpha_del": -0.045
+        }
+      ]
+    }
+  }
+}

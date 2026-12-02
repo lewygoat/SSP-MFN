@@ -1,0 +1,468 @@
+{
+  "total_checks": 51,
+  "passed": 51,
+  "warnings": 0,
+  "critical": 0,
+  "verdict": "PASS",
+  "checks": [
+    {
+      "experiment": "OuterFold_1",
+      "check_name": "disjoint_participant_id",
+      "passed": true,
+      "metric": 0.0,
+      "threshold": 0.0,
+      "severity": "info",
+      "message": "Overlap across train/val/test on participant_id: 0 (tv=0, tt=0, vt=0)"
+    },
+    {
+      "experiment": "OuterFold_1",
+      "check_name": "feature_target_leakage",
+      "passed": true,
+      "metric": 0.311902,
+      "threshold": 0.55,
+      "severity": "info",
+      "message": "Clean feature-target correlation bound: max|r|=0.3119 < 0.55"
+    },
+    {
+      "experiment": "OuterFold_1",
+      "check_name": "covariate_shift_rate",
+      "passed": true,
+      "metric": 0.018182,
+      "threshold": 0.5,
+      "severity": "info",
+      "message": "1/55 features (1.8%) shifted at KS p<0.05"
+    },
+    {
+      "experiment": "OuterFold_2",
+      "check_name": "disjoint_participant_id",
+      "passed": true,
+      "metric": 0.0,
+      "threshold": 0.0,
+      "severity": "info",
+      "message": "Overlap across train/val/test on participant_id: 0 (tv=0, tt=0, vt=0)"
+    },
+    {
+      "experiment": "OuterFold_2",
+      "check_name": "feature_target_leakage",
+      "passed": true,
+      "metric": 0.313593,
+      "threshold": 0.55,
+      "severity": "info",
+      "message": "Clean feature-target correlation bound: max|r|=0.3136 < 0.55"
+    },
+    {
+      "experiment": "OuterFold_2",
+      "check_name": "covariate_shift_rate",
+      "passed": true,
+      "metric": 0.036364,
+      "threshold": 0.5,
+      "severity": "info",
+      "message": "2/55 features (3.6%) shifted at KS p<0.05"
+    },
+    {
+      "experiment": "OuterFold_3",
+      "check_name": "disjoint_participant_id",
+      "passed": true,
+      "metric": 0.0,
+      "threshold": 0.0,
+      "severity": "info",
+      "message": "Overlap across train/val/test on participant_id: 0 (tv=0, tt=0, vt=0)"
+    },
+    {
+      "experiment": "OuterFold_3",
+      "check_name": "feature_target_leakage",
+      "passed": true,
+      "metric": 0.322655,
+      "threshold": 0.55,
+      "severity": "info",
+      "message": "Clean feature-target correlation bound: max|r|=0.3227 < 0.55"
+    },
+    {
+      "experiment": "OuterFold_3",
+      "check_name": "covariate_shift_rate",
+      "passed": true,
+      "metric": 0.036364,
+      "threshold": 0.5,
+      "severity": "info",
+      "message": "2/55 features (3.6%) shifted at KS p<0.05"
+    },
+    {
+      "experiment": "OuterFold_4",
+      "check_name": "disjoint_participant_id",
+      "passed": true,
+      "metric": 0.0,
+      "threshold": 0.0,
+      "severity": "info",
+      "message": "Overlap across train/val/test on participant_id: 0 (tv=0, tt=0, vt=0)"
+    },
+    {
+      "experiment": "OuterFold_4",
+      "check_name": "feature_target_leakage",
+      "passed": true,
+      "metric": 0.324409,
+      "threshold": 0.55,
+      "severity": "info",
+      "message": "Clean feature-target correlation bound: max|r|=0.3244 < 0.55"
+    },
+    {
+      "experiment": "OuterFold_4",
+      "check_name": "covariate_shift_rate",
+      "passed": true,
+      "metric": 0.090909,
+      "threshold": 0.5,
+      "severity": "info",
+      "message": "5/55 features (9.1%) shifted at KS p<0.05"
+    },
+    {
+      "experiment": "OuterFold_5",
+      "check_name": "disjoint_participant_id",
+      "passed": true,
+      "metric": 0.0,
+      "threshold": 0.0,
+      "severity": "info",
+      "message": "Overlap across train/val/test on participant_id: 0 (tv=0, tt=0, vt=0)"
+    },
+    {
+      "experiment": "OuterFold_5",
+      "check_name": "feature_target_leakage",
+      "passed": true,
+      "metric": 0.297698,
+      "threshold": 0.55,
+      "severity": "info",
+      "message": "Clean feature-target correlation bound: max|r|=0.2977 < 0.55"
+    },
+    {
+      "experiment": "OuterFold_5",
+      "check_name": "covariate_shift_rate",
+      "passed": true,
+      "metric": 0.072727,
+      "threshold": 0.5,
+      "severity": "info",
+      "message": "4/55 features (7.3%) shifted at KS p<0.05"
+    },
+    {
+      "experiment": "Exp2_M1_Full",
+      "check_name": "multi_seed_stability",
+      "passed": true,
+      "metric": 0.08788,
+      "threshold": 0.15,
+      "severity": "info",
+      "message": "mean=0.0876, SD_seed=0.0077, CV=0.0879 (threshold<0.15)"
+    },
+    {
+      "experiment": "Exp1_M1_Full_Seed42",
+      "check_name": "overfit_mse_ratio",
+      "passed": true,
+      "metric": 1.162039,
+      "threshold": 1.5,
+      "severity": "info",
+      "message": "test_MSE/train_MSE = 1.162 (train=0.889, inner_val=1.073, test=1.033)"
+    },
+    {
+      "experiment": "Exp1_M1_Full_Seed42",
+      "check_name": "val_to_test_r2_drift",
+      "passed": true,
+      "metric": 0.004462,
+      "threshold": 0.12,
+      "severity": "info",
+      "message": "|R2_inner_val (0.0733) - R2_outer_test (0.0777)| = 0.0045"
+    },
+    {
+      "experiment": "Exp2_M2_NoGate",
+      "check_name": "multi_seed_stability",
+      "passed": true,
+      "metric": 0.077389,
+      "threshold": 0.15,
+      "severity": "info",
+      "message": "mean=0.0877, SD_seed=0.0068, CV=0.0774 (threshold<0.15)"
+    },
+    {
+      "experiment": "Exp2_M3_NoAdaIN",
+      "check_name": "multi_seed_stability",
+      "passed": true,
+      "metric": 0.119979,
+      "threshold": 0.15,
+      "severity": "info",
+      "message": "mean=0.0778, SD_seed=0.0093, CV=0.1200 (threshold<0.15)"
+    },
+    {
+      "experiment": "Exp2_M4_Plain",
+      "check_name": "multi_seed_stability",
+      "passed": true,
+      "metric": 0.048346,
+      "threshold": 0.15,
+      "severity": "info",
+      "message": "mean=0.0809, SD_seed=0.0039, CV=0.0483 (threshold<0.15)"
+    },
+    {
+      "experiment": "Exp6_GathFold_1",
+      "check_name": "disjoint_gathering_id",
+      "passed": true,
+      "metric": 0.0,
+      "threshold": 0.0,
+      "severity": "info",
+      "message": "Overlap across train/val/test on gathering_id: 0 (tv=0, tt=0, vt=0)"
+    },
+    {
+      "experiment": "Exp6_GathFold_2",
+      "check_name": "disjoint_gathering_id",
+      "passed": true,
+      "metric": 0.0,
+      "threshold": 0.0,
+      "severity": "info",
+      "message": "Overlap across train/val/test on gathering_id: 0 (tv=0, tt=0, vt=0)"
+    },
+    {
+      "experiment": "Exp6_GathFold_3",
+      "check_name": "disjoint_gathering_id",
+      "passed": true,
+      "metric": 0.0,
+      "threshold": 0.0,
+      "severity": "info",
+      "message": "Overlap across train/val/test on gathering_id: 0 (tv=0, tt=0, vt=0)"
+    },
+    {
+      "experiment": "Exp6_GathFold_4",
+      "check_name": "disjoint_gathering_id",
+      "passed": true,
+      "metric": 0.0,
+      "threshold": 0.0,
+      "severity": "info",
+      "message": "Overlap across train/val/test on gathering_id: 0 (tv=0, tt=0, vt=0)"
+    },
+    {
+      "experiment": "Exp6_GathFold_5",
+      "check_name": "disjoint_gathering_id",
+      "passed": true,
+      "metric": 0.0,
+      "threshold": 0.0,
+      "severity": "info",
+      "message": "Overlap across train/val/test on gathering_id: 0 (tv=0, tt=0, vt=0)"
+    },
+    {
+      "experiment": "Exp6_TwoWay_1",
+      "check_name": "disjoint_participant_id",
+      "passed": true,
+      "metric": 0.0,
+      "threshold": 0.0,
+      "severity": "info",
+      "message": "Overlap across train/val/test on participant_id: 0 (tv=0, tt=0, vt=0)"
+    },
+    {
+      "experiment": "Exp6_TwoWay_1",
+      "check_name": "disjoint_gathering_id",
+      "passed": true,
+      "metric": 0.0,
+      "threshold": 0.0,
+      "severity": "info",
+      "message": "Overlap across train/val/test on gathering_id: 0 (tv=0, tt=0, vt=0)"
+    },
+    {
+      "experiment": "Exp6_TwoWay_2",
+      "check_name": "disjoint_participant_id",
+      "passed": true,
+      "metric": 0.0,
+      "threshold": 0.0,
+      "severity": "info",
+      "message": "Overlap across train/val/test on participant_id: 0 (tv=0, tt=0, vt=0)"
+    },
+    {
+      "experiment": "Exp6_TwoWay_2",
+      "check_name": "disjoint_gathering_id",
+      "passed": true,
+      "metric": 0.0,
+      "threshold": 0.0,
+      "severity": "info",
+      "message": "Overlap across train/val/test on gathering_id: 0 (tv=0, tt=0, vt=0)"
+    },
+    {
+      "experiment": "Exp6_TwoWay_3",
+      "check_name": "disjoint_participant_id",
+      "passed": true,
+      "metric": 0.0,
+      "threshold": 0.0,
+      "severity": "info",
+      "message": "Overlap across train/val/test on participant_id: 0 (tv=0, tt=0, vt=0)"
+    },
+    {
+      "experiment": "Exp6_TwoWay_3",
+      "check_name": "disjoint_gathering_id",
+      "passed": true,
+      "metric": 0.0,
+      "threshold": 0.0,
+      "severity": "info",
+      "message": "Overlap across train/val/test on gathering_id: 0 (tv=0, tt=0, vt=0)"
+    },
+    {
+      "experiment": "Exp6_TwoWay_4",
+      "check_name": "disjoint_participant_id",
+      "passed": true,
+      "metric": 0.0,
+      "threshold": 0.0,
+      "severity": "info",
+      "message": "Overlap across train/val/test on participant_id: 0 (tv=0, tt=0, vt=0)"
+    },
+    {
+      "experiment": "Exp6_TwoWay_4",
+      "check_name": "disjoint_gathering_id",
+      "passed": true,
+      "metric": 0.0,
+      "threshold": 0.0,
+      "severity": "info",
+      "message": "Overlap across train/val/test on gathering_id: 0 (tv=0, tt=0, vt=0)"
+    },
+    {
+      "experiment": "Exp6_TwoWay_5",
+      "check_name": "disjoint_participant_id",
+      "passed": true,
+      "metric": 0.0,
+      "threshold": 0.0,
+      "severity": "info",
+      "message": "Overlap across train/val/test on participant_id: 0 (tv=0, tt=0, vt=0)"
+    },
+    {
+      "experiment": "Exp6_TwoWay_5",
+      "check_name": "disjoint_gathering_id",
+      "passed": true,
+      "metric": 0.0,
+      "threshold": 0.0,
+      "severity": "info",
+      "message": "Overlap across train/val/test on gathering_id: 0 (tv=0, tt=0, vt=0)"
+    },
+    {
+      "experiment": "Exp6_LOGO_Dong",
+      "check_name": "disjoint_participant_id",
+      "passed": true,
+      "metric": 0.0,
+      "threshold": 0.0,
+      "severity": "info",
+      "message": "Overlap across train/val/test on participant_id: 0 (tv=0, tt=0, vt=0)"
+    },
+    {
+      "experiment": "Exp6_FewShot_m2",
+      "check_name": "disjoint_participant_id",
+      "passed": true,
+      "metric": 0.0,
+      "threshold": 0.0,
+      "severity": "info",
+      "message": "Overlap across train/val/test on participant_id: 0 (tv=0, tt=0, vt=0)"
+    },
+    {
+      "experiment": "Exp6_FewShot_m4",
+      "check_name": "disjoint_participant_id",
+      "passed": true,
+      "metric": 0.0,
+      "threshold": 0.0,
+      "severity": "info",
+      "message": "Overlap across train/val/test on participant_id: 0 (tv=0, tt=0, vt=0)"
+    },
+    {
+      "experiment": "Exp6_FewShot_m6",
+      "check_name": "disjoint_participant_id",
+      "passed": true,
+      "metric": 0.0,
+      "threshold": 0.0,
+      "severity": "info",
+      "message": "Overlap across train/val/test on participant_id: 0 (tv=0, tt=0, vt=0)"
+    },
+    {
+      "experiment": "Exp6_FewShot_m8",
+      "check_name": "disjoint_participant_id",
+      "passed": true,
+      "metric": 0.0,
+      "threshold": 0.0,
+      "severity": "info",
+      "message": "Overlap across train/val/test on participant_id: 0 (tv=0, tt=0, vt=0)"
+    },
+    {
+      "experiment": "Exp6_FewShot_m12",
+      "check_name": "disjoint_participant_id",
+      "passed": true,
+      "metric": 0.0,
+      "threshold": 0.0,
+      "severity": "info",
+      "message": "Overlap across train/val/test on participant_id: 0 (tv=0, tt=0, vt=0)"
+    },
+    {
+      "experiment": "Exp6_LOGO_Tibetan",
+      "check_name": "disjoint_participant_id",
+      "passed": true,
+      "metric": 0.0,
+      "threshold": 0.0,
+      "severity": "info",
+      "message": "Overlap across train/val/test on participant_id: 0 (tv=0, tt=0, vt=0)"
+    },
+    {
+      "experiment": "Exp6_LOGO_Mongolian",
+      "check_name": "disjoint_participant_id",
+      "passed": true,
+      "metric": 0.0,
+      "threshold": 0.0,
+      "severity": "info",
+      "message": "Overlap across train/val/test on participant_id: 0 (tv=0, tt=0, vt=0)"
+    },
+    {
+      "experiment": "Exp7_OOF_Eval_1000",
+      "check_name": "permutation_separation",
+      "passed": true,
+      "metric": 0.000999,
+      "threshold": 0.05,
+      "severity": "info",
+      "message": "obs=0.1138, null=-0.1256+/-0.0171, M=1000, b=0, p_emp=0.0010, z_null=13.97"
+    },
+    {
+      "experiment": "Exp7_FullRefit_200",
+      "check_name": "permutation_separation",
+      "passed": true,
+      "metric": 0.004975,
+      "threshold": 0.05,
+      "severity": "info",
+      "message": "obs=0.0906, null=-0.0269+/-0.0111, M=200, b=0, p_emp=0.0050, z_null=10.62"
+    },
+    {
+      "experiment": "Exp8_Fold1",
+      "check_name": "disjoint_public_pid",
+      "passed": true,
+      "metric": 0.0,
+      "threshold": 0.0,
+      "severity": "info",
+      "message": "Overlap across train/val/test on public_pid: 0 (tv=0, tt=0, vt=0)"
+    },
+    {
+      "experiment": "Exp8_Fold2",
+      "check_name": "disjoint_public_pid",
+      "passed": true,
+      "metric": 0.0,
+      "threshold": 0.0,
+      "severity": "info",
+      "message": "Overlap across train/val/test on public_pid: 0 (tv=0, tt=0, vt=0)"
+    },
+    {
+      "experiment": "Exp8_Fold3",
+      "check_name": "disjoint_public_pid",
+      "passed": true,
+      "metric": 0.0,
+      "threshold": 0.0,
+      "severity": "info",
+      "message": "Overlap across train/val/test on public_pid: 0 (tv=0, tt=0, vt=0)"
+    },
+    {
+      "experiment": "Exp8_Fold4",
+      "check_name": "disjoint_public_pid",
+      "passed": true,
+      "metric": 0.0,
+      "threshold": 0.0,
+      "severity": "info",
+      "message": "Overlap across train/val/test on public_pid: 0 (tv=0, tt=0, vt=0)"
+    },
+    {
+      "experiment": "Exp8_Fold5",
+      "check_name": "disjoint_public_pid",
+      "passed": true,
+      "metric": 0.0,
+      "threshold": 0.0,
+      "severity": "info",
+      "message": "Overlap across train/val/test on public_pid: 0 (tv=0, tt=0, vt=0)"
+    }
+  ]
+}

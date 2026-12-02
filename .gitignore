@@ -1,8 +1,13 @@
+# macOS & resource forks
 ._*
 .DS_Store
+
+# Python caches
 __pycache__/
 *.py[cod]
 *$py.class
 .ipynb_checkpoints/
+
+# Logs & temporary files
 *.log
 *.tmp

@@ -1,7 +1,7 @@
 # SSP-MFN: An Interpretable Group-Conditioned Predictor for Social-Skill Variation across Ethnic Music Sessions (v2 Major Revision Release)
 
 **Repository & Artifact Package for *Scientific Reports* Submission (`b02f9f6f-f553-4072-adce-d208755c5034`)**  
-**Persistent Archive Placeholder:** `[NEW_ZENODO_DOI_AFTER_UPLOAD]` *(previous citation `10.5281/zenodo.14998246` was a placeholder collision and has been removed)*
+**Persistent Zenodo Archive:** [`10.5281/zenodo.24735801`](https://doi.org/10.5281/zenodo.24735801) (Concept DOI: [`10.5281/zenodo.24735800`](https://doi.org/10.5281/zenodo.24735800)) *(previous erroneous citation `10.5281/zenodo.14998246` has been removed)*
 
 ---
 

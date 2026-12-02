@@ -7,7 +7,7 @@
 - Corrected Section 3.2 Eq. 8 $2\times 2$ interaction contrast sign ($\Delta R^2_{\text{int}} = R^2_{\text{Full}} - R^2_{\text{No-Gate}} - R^2_{\text{No-AdaIN}} + R^2_{\text{Plain}}$) and reported the observed nearly-additive, non-significant contrast ($+0.0016$, 95% CI $[-0.0049, +0.0083]$, $p=0.6279$) rather than claiming synergy.
 
 ### Data Provenance & Psychometrics
-- Removed incorrect placeholder Zenodo DOI `10.5281/zenodo.14998246` and substituted `[NEW_ZENODO_DOI_AFTER_UPLOAD]`.
+- Removed incorrect placeholder Zenodo DOI `10.5281/zenodo.14998246` and deposited the verified `v2.0.0` release on Zenodo (`https://doi.org/10.5281/zenodo.24735801`; concept DOI `10.5281/zenodo.24735800`).
 - Clarified sample hierarchy ($N_{\text{part}}=220$, $N_{\text{obs}}=850$ chronological participant-sessions across $N_{\text{gath}}=150$ gatherings and 3 regional sites, 2,550 timepoints).
 - Reframed `SyncEthMu-220-Bench` transparently under Protocol B as a real-corpus-anchored semi-synthetic benchmark (514 real ethnic-music `.wav` recordings with MERT-v1-95M & librosa descriptors + Zenodo `14748430` & `17725677` baseline anchors), eliminating all false offline fieldwork/IRB recruitment claims.
 - Added external pure-real validation on Zenodo `10.5281/zenodo.17725677` Study 1 ($n=114$, 4 training groups, 8 psychological outcomes).
